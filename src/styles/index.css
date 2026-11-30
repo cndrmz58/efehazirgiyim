@@ -140,7 +140,7 @@ td { padding: 0; }
 .date-control input { padding-right: 48px; }
 .date-control-trigger { position: absolute; top: 0; right: 0; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #23332d; }
 .date-control-trigger:focus-visible, .date-picker button:focus-visible { outline: 2px solid #28523b; outline-offset: 2px; }
-.date-picker { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: min(320px, calc(100vw - 48px)); padding: 12px; border: 1px solid #cddbd1; border-radius: 8px; background: white; box-shadow: 0 8px 24px rgb(25 50 38 / 16%); }
+.date-picker { position: fixed; z-index: 100; top: 0; left: 0; width: min(320px, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain; padding: 12px; border: 1px solid #cddbd1; border-radius: 8px; background: white; box-shadow: 0 8px 24px rgb(25 50 38 / 16%); }
 .date-picker-heading { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 8px; text-transform: capitalize; }
 .date-picker-heading strong { font-size: 13px; font-weight: 650; }
 .date-picker-nav { display: grid; width: 36px; height: 36px; place-items: center; border: 0; border-radius: 5px; background: transparent; color: #28523b; }

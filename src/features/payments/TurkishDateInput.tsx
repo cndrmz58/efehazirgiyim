@@ -1,5 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const dateFormatter = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const monthFormatter = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -75,8 +75,10 @@ export function TurkishDateInput({
   const initialDate = fromIsoDate(value) ? localDate(value) : localDate(currentIsoDate())
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(Date.UTC(initialDate.getUTCFullYear(), initialDate.getUTCMonth(), 1)))
   const [open, setOpen] = useState(false)
+  const [popupPosition, setPopupPosition] = useState<{ top: number; left: number; maxHeight: number } | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const picker = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -96,6 +98,35 @@ export function TurkishDateInput({
       document.removeEventListener('keydown', closeOnEscape)
     }
   }, [open])
+
+  useLayoutEffect(() => {
+    if (!open) return
+
+    function positionPicker() {
+      const anchor = root.current?.getBoundingClientRect()
+      const popup = picker.current?.getBoundingClientRect()
+      if (!anchor || !popup) return
+
+      const inset = 8
+      const gap = 6
+      const maxHeight = Math.max(0, window.innerHeight - inset * 2)
+      const below = anchor.bottom + gap
+      const top = below + popup.height <= window.innerHeight - inset
+        ? below
+        : Math.max(inset, anchor.top - popup.height - gap)
+      const maxLeft = Math.max(inset, window.innerWidth - popup.width - inset)
+      const left = Math.min(Math.max(inset, anchor.right - popup.width), maxLeft)
+      setPopupPosition({ top, left, maxHeight })
+    }
+
+    positionPicker()
+    window.addEventListener('resize', positionPicker)
+    document.addEventListener('scroll', positionPicker, true)
+    return () => {
+      window.removeEventListener('resize', positionPicker)
+      document.removeEventListener('scroll', positionPicker, true)
+    }
+  }, [open, visibleMonth])
 
   function showCalendar() {
     const selected = fromIsoDate(value) ? localDate(value) : localDate(currentIsoDate())
@@ -149,7 +180,14 @@ export function TurkishDateInput({
         <CalendarDays size={16} aria-hidden="true" />
       </button>
       {open && (
-        <div className="date-picker" id={`${id}-calendar`} role="dialog" aria-label={`${label} tarih seçici`}>
+        <div
+          ref={picker}
+          className="date-picker"
+          id={`${id}-calendar`}
+          role="dialog"
+          aria-label={`${label} tarih seçici`}
+          style={popupPosition ? { top: popupPosition.top, left: popupPosition.left, maxHeight: popupPosition.maxHeight } : { visibility: 'hidden' }}
+        >
           <div className="date-picker-heading">
             <button type="button" className="date-picker-nav" aria-label="Önceki ay" onClick={() => changeMonth(-1)}>
               <ChevronLeft size={17} aria-hidden="true" />

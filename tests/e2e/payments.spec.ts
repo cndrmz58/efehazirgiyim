@@ -24,6 +24,19 @@ async function addPayment(page: Page, detail: string, amount: string, currency: 
   await expect(form).toBeHidden()
 }
 
+async function expectCalendarWithinViewport(page: Page, name: string) {
+  const calendar = page.getByRole('dialog', { name })
+  await expect(calendar).toHaveCSS('position', 'fixed')
+  const bounds = await calendar.boundingBox()
+  const viewport = page.viewportSize()
+  expect(bounds).not.toBeNull()
+  expect(viewport).not.toBeNull()
+  expect(bounds!.x).toBeGreaterThanOrEqual(0)
+  expect(bounds!.y).toBeGreaterThanOrEqual(0)
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport!.width)
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport!.height)
+}
+
 test('ödeme penceresi ve sağdaki yenile düğmesi çalışır', async ({ page }) => {
   await expect(page.getByText('Elle giriş', { exact: true })).toHaveCount(0)
   const refresh = page.getByRole('button', { name: 'Yenile', exact: true })
@@ -44,6 +57,21 @@ test('ödeme penceresi ve sağdaki yenile düğmesi çalışır', async ({ page 
   await expect(dialog.getByLabel('Ödeme detayı')).toHaveValue('')
   await dialog.getByRole('button', { name: 'Vazgeç' }).click()
   await expect(dialog).toBeHidden()
+})
+
+test('ödeme formundaki takvim popup’ları ekranda tam görünür', async ({ page }) => {
+  await page.getByRole('button', { name: 'Ödeme Ekle', exact: true }).click()
+  const form = page.getByRole('form', { name: 'Ödeme formu' })
+
+  await form.getByRole('button', { name: 'Takvimi aç: Vade Tarihi' }).click()
+  await expectCalendarWithinViewport(page, 'Vade Tarihi tarih seçici')
+  await form.getByRole('button', { name: 'Takvimi kapat: Vade Tarihi' }).click()
+
+  await form.locator('#payment-status').selectOption('paid')
+  await form.getByRole('button', { name: 'Takvimi aç: Gerçekleşen ödeme tarihi' }).click()
+  await expectCalendarWithinViewport(page, 'Gerçekleşen ödeme tarihi tarih seçici')
+  await form.getByRole('button', { name: 'Takvimi kapat: Gerçekleşen ödeme tarihi' }).click()
+  await form.getByRole('button', { name: 'Vazgeç' }).click()
 })
 
 test('ödenmeyen ve kısmen ödenen satırlar kırmızı, ödenen satırlar beyaz gösterilir', async ({ page }) => {
