@@ -280,6 +280,9 @@ td { padding: 0; }
 .cashbook-balance dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
 .cashbook-balance dt { color: #65746d; font-size: 11px; }
 .cashbook-balance dd { margin: 4px 0 0; font-size: clamp(18px, 1.8vw, 24px); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cashbook-filters { display: grid; grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(150px, .8fr)) auto; align-items: end; gap: 12px; padding: 14px 18px; margin-bottom: 12px; border: 1px solid #e1e7e3; border-radius: 10px; background: white; }
+.cashbook-filters .filter-field select { min-height: 42px; font-size: 12px; }
+.cashbook-filters .filter-reset { justify-self: end; align-self: end; margin: 0; }
 .cashbook-incoming-amount { color: #267348; font-weight: 750; }
 .cashbook-balance-positive { color: #267348; }
 .cashbook-balance-negative { color: #b42318; }
@@ -312,6 +315,9 @@ td { padding: 0; }
 @media (max-width: 1100px) {
   .cashbook-month-bar { left: 224px; }
   .cashbook-balance { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cashbook-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cashbook-filters .search-field { grid-column: 1 / -1; }
+  .cashbook-filters .filter-reset { justify-self: start; }
   .sidebar { width: 224px; padding-inline: 12px; }
   main { padding-inline: 24px; }
   .workspace-header { padding-inline: 24px; }
@@ -349,6 +355,8 @@ td { padding: 0; }
   .cashbook-current-balance { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-left: 0; border-top: 1px solid #dce5df; padding: 10px 0 0; }
   .cashbook-current-balance dt { color: #28523b; font-weight: 650; }
   .cashbook-current-balance dd { margin: 0; }
+  .cashbook-filters { grid-template-columns: 1fr; padding: 14px 16px; }
+  .cashbook-filters .search-field { grid-column: auto; }
   html { scroll-padding-top: calc(100px + env(safe-area-inset-top)); }
   body.menu-open { overflow: hidden; }
   .app-shell { flex-direction: column; }

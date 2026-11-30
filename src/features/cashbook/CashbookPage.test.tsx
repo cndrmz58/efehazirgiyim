@@ -66,4 +66,33 @@ describe('kasa özeti', () => {
     expect(summary.queryByText('0,00 TL')).not.toBeInTheDocument()
     expect(summary.getByText(/gerçek bakiye hesaplanamıyor/)).toBeVisible()
   })
+
+  it('hareketleri arama, tür ve yönle filtreler; aylık bakiyeyi değiştirmez', async () => {
+    const user = userEvent.setup()
+    render(<CashbookPage entries={[
+      { id: 'giren', date: '2026-11-30', description: 'Kasa girişi', type: 'Gelen Para', incoming: '100.00', outgoing: '0.00' },
+      { id: 'cikan', date: '2026-11-29', description: 'Yemek alımı', type: 'Yemek', incoming: '0.00', outgoing: '20.00' },
+    ]} />)
+    const table = within(screen.getByRole('table', { name: 'Kasa hareketleri' }))
+    const summary = within(screen.getByRole('region', { name: 'Seçilen ayın kasa özeti' }))
+
+    await user.type(screen.getByRole('searchbox', { name: 'Açıklama veya işlem türünde ara' }), 'girişi')
+    expect(table.getByText('Kasa girişi')).toBeVisible()
+    expect(table.queryByText('Yemek alımı')).not.toBeInTheDocument()
+    await user.clear(screen.getByRole('searchbox', { name: 'Açıklama veya işlem türünde ara' }))
+
+    await user.selectOptions(screen.getByLabelText('Yön'), 'outgoing')
+    expect(table.getByText('Yemek alımı')).toBeVisible()
+    expect(table.queryByText('Kasa girişi')).not.toBeInTheDocument()
+    expect(screen.getByText('1 / 2 kayıt')).toBeVisible()
+    expect(summary.getByText('80,00 TL')).toBeVisible()
+
+    await user.selectOptions(screen.getByLabelText('İşlem Türü'), 'Gelen Para')
+    expect(table.getByRole('heading', { name: 'Filtrelere uygun kayıt bulunamadı' })).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Filtreleri temizle' }))
+    expect(table.getByText('Kasa girişi')).toBeVisible()
+    expect(table.getByText('Yemek alımı')).toBeVisible()
+    expect(screen.getByText('2 kayıt')).toBeVisible()
+  })
 })
