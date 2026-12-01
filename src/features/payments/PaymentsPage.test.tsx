@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import { PaymentsPage } from './PaymentsPage'
 import { PaymentsProvider } from './PaymentsProvider'
 
@@ -55,9 +56,9 @@ function fakeClient(handler: Handler) {
   return { client: client as unknown as SupabaseClient, requests }
 }
 
-function renderPage(handler: Handler) {
+function renderPage(handler: Handler, path = '/payments') {
   const fake = fakeClient(handler)
-  render(<PaymentsProvider client={fake.client}><PaymentsPage /></PaymentsProvider>)
+  render(<MemoryRouter initialEntries={[path]}><PaymentsProvider client={fake.client}><PaymentsPage /></PaymentsProvider></MemoryRouter>)
   return fake
 }
 
@@ -66,6 +67,21 @@ const isWrite = (calls: Call[]) => calls.some(([method]) => ['insert', 'update',
 afterEach(() => vi.restoreAllMocks())
 
 describe('Supabase ödeme tablosu', () => {
+  it('takvimden gelen TL dışı kaydı gösterir ve bulunamayan kayıt için uyarır', async () => {
+    const id = '00000000-0000-4000-8000-000000000031'
+    const { unmount } = render(<MemoryRouter initialEntries={[`/payments?payment=${id}`]}>
+      <PaymentsProvider client={fakeClient(workspace('viewer', [row({ currency: 'EUR' })])).client}><PaymentsPage /></PaymentsProvider>
+    </MemoryRouter>)
+    const target = await screen.findByRole('row', { name: /Kira/ })
+    expect(target).toHaveClass('payment-row-target')
+    expect(target).toHaveFocus()
+    expect(screen.getByRole('combobox', { name: 'Para birimi' })).toHaveValue('')
+    unmount()
+
+    renderPage(workspace('viewer', []), `/payments?payment=${id}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent('İstenen ödeme bulunamadı veya bu kayda erişiminiz yok.')
+  })
+
   it('kesin tutarları ve istenen sütunları gösterir; görüntüleyiciye yazma yetkisi vermez', async () => {
     renderPage(workspace('viewer'))
 

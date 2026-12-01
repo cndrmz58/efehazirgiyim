@@ -46,6 +46,16 @@ On smaller screens, the payment table uses compact rows and horizontal scrolling
 to reach all fields and the edit/delete actions.
 Rows marked **Ödenmedi** or **Kısmen Ödendi** also have a subtle red background.
 
+The **Takvim** (`/calendar`) shows the current month and allows moving between
+months. Days with payments whose manually selected status is **Ödenmedi** or
+**Kısmen Ödendi** are highlighted by their entered due date, with brief
+previews and a count for crowded days; records without a
+due date cannot appear on the calendar. Selecting a day opens its payment
+details and remaining amounts in their original currencies. Each record links
+to its highlighted row in the payment table, including non-TL records. The
+calendar uses the same authorized payment data and refresh/error behavior as
+the table; it does not calculate settlements or change payment status.
+
 The **Kasa Defteri** (`/cashbook`) is connected to Supabase through the existing
 authenticated client, with Tarih, Açıklama, İşlem Türü, Borç (Giren), and Alacak
 (Çıkan) columns. Apply the cashbook migration and operator activation below
@@ -107,7 +117,7 @@ changes. Failed, invalid or row-limit-truncated responses never produce totals.
    No additional key or backend service is needed. Verify accounting-account
    CRUD and another active member's read-only access in the deployed app.
 
-**Ödemeler**, **Genel Bakış**, the UI-only **Firmalar** directory, and
+**Ödemeler**, **Genel Bakış**, **Takvim**, the UI-only **Firmalar** directory, and
 **Kasa Defteri** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
 visible but disabled.
 

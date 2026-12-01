@@ -1,5 +1,6 @@
 import { Pencil, Plus, RefreshCw, Search, SlidersHorizontal, Table2, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { EditorDialog } from '../../components/EditorDialog'
 import { currencies, defaultCurrency } from '../../lib/currencies'
 import { tr } from '../../locales/tr'
@@ -21,11 +22,15 @@ function timestampMicroseconds(value: string) {
 
 export function PaymentsPage() {
   const store = usePayments()
+  const { search } = useLocation()
+  const targetId = new URLSearchParams(search).get('payment')
+  const targetRow = useRef<HTMLTableRowElement>(null)
+  const focusedTarget = useRef<string | null>(null)
   const [editor, setEditor] = useState<Payment | 'new' | null>(null)
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
-  const [currency, setCurrency] = useState<string>(defaultCurrency)
+  const [currency, setCurrency] = useState<string>(targetId ? '' : defaultCurrency)
   const [year, setYear] = useState('')
   const [month, setMonth] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -38,6 +43,14 @@ export function PaymentsPage() {
   const historicalCreatorLabels = new Map(store.historicalCreatorLabels.map((label) => [label.organization_id, label]))
   const ready = store.status === 'ready'
   const visible = filterPayments(payments, { query, type, status, currency, year, month })
+
+  useEffect(() => {
+    if (ready && targetId && focusedTarget.current !== targetId && targetRow.current) {
+      focusedTarget.current = targetId
+      targetRow.current.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+      targetRow.current.focus({ preventScroll: true })
+    }
+  }, [ready, targetId, visible])
 
   function clearFilters() {
     setQuery('')
@@ -101,6 +114,7 @@ export function PaymentsPage() {
 
       {store.error && (editor === null || (store.status !== 'ready' && store.status !== 'loading')) && <p className="form-error" role="alert">{store.error}</p>}
       {store.feedback && <p className="action-feedback" role="status">{store.feedback}</p>}
+      {ready && targetId && !payments.some(({ id }) => id === targetId) && <p className="form-error" role="alert">İstenen ödeme bulunamadı veya bu kayda erişiminiz yok.</p>}
 
       {editor !== null && (ready || store.status === 'loading') && (
         <EditorDialog busy={store.busy} labelledBy="payment-form-heading" onDismiss={() => setEditor(null)}>
@@ -206,7 +220,7 @@ export function PaymentsPage() {
             </thead>
             <tbody>
               {visible.map((payment) => (
-                <tr key={payment.id} className={`payment-row${payment.status === 'unpaid' || payment.status === 'partially_paid' ? ' payment-row-not-paid' : ''}`}>
+                <tr key={payment.id} ref={payment.id === targetId ? targetRow : undefined} tabIndex={payment.id === targetId ? -1 : undefined} className={`payment-row${payment.status === 'unpaid' || payment.status === 'partially_paid' ? ' payment-row-not-paid' : ''}${payment.id === targetId ? ' payment-row-target' : ''}`}>
                   <td><strong>{payment.detail}</strong>{organizationName(payment)}{actions(payment)}</td>
                   <td>{labels.types[payment.type]}</td>
                   <td>{payment.paymentMethod ? labels.paymentMethods[payment.paymentMethod] : 'Belirtilmedi'}</td>
