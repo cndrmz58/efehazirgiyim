@@ -46,7 +46,19 @@ test('takvim vadeleri gösterir, ay değiştirir ve doğru ödeme satırına yö
   if (isMobile) {
     await page.setViewportSize({ width: 320, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  } else {
+    for (const [width, minimumCalendarWidth] of [[1280, 980], [1920, 1500]] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      const calendar = page.getByRole('region', { name: 'Ödeme takvimi' })
+      expect((await calendar.boundingBox())!.width).toBeGreaterThanOrEqual(minimumCalendarWidth)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    }
   }
+  const mainBounds = await page.locator('#main-content').boundingBox()
+  const headingBounds = await page.locator('.calendar-page .page-heading').boundingBox()
+  const calendarBounds = await page.getByRole('region', { name: 'Ödeme takvimi' }).boundingBox()
+  expect(headingBounds!.y - mainBounds!.y).toBeLessThanOrEqual(16)
+  expect(calendarBounds!.y - (headingBounds!.y + headingBounds!.height)).toBeLessThanOrEqual(16)
   await day.click()
   const dialog = page.getByRole('dialog', { name: dates.currentLabel })
   await expect(dialog.getByText('Açık TL')).toBeVisible()
