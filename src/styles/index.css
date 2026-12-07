@@ -184,14 +184,21 @@ td { padding: 0; }
 .status-unpaid { color: #80581e; background: #fbf0d8; }
 .status-partially-paid { color: #315a79; background: #e7f1f8; }
 .payment-col-actions, .payment-compact-actions, .payment-scroll-hint { display: none; }
-.currency-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
-.currency-summary { padding: 20px; }
-.currency-summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.currency-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.currency-summary { padding: 18px; }
+.currency-summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .currency-summary h2 { font-size: 13px; }
 .currency-summary dl { margin-bottom: 0; }
 .currency-summary dl > div { margin-top: 22px; }
 .currency-summary dt { font-size: 11px; color: #63756a; }
 .currency-summary dd { font-size: clamp(14px, 1.5vw, 22px); font-weight: 650; margin: 7px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.currency-summary:not(.status-summary) .currency-summary-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.currency-summary:not(.status-summary) .currency-summary-metrics > div { min-width: 0; margin-top: 0; padding: 10px 12px; border-radius: 7px; background: #f7faf8; }
+.currency-summary:not(.status-summary) .currency-summary-metrics dt { font-size: 10px; }
+.currency-summary:not(.status-summary) .currency-summary-metrics dd { margin: 4px 0 0; font-size: 15px; }
+.currency-summary:not(.status-summary) .currency-summary-metrics .currency-summary-total { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 0 11px; border-bottom: 1px solid #e7ece8; border-radius: 0; background: transparent; }
+.currency-summary:not(.status-summary) .currency-summary-metrics .currency-summary-total dt { color: #42584b; font-weight: 650; }
+.currency-summary:not(.status-summary) .currency-summary-metrics .currency-summary-total dd { margin: 0; font-size: clamp(19px, 1.8vw, 24px); }
 .status-summary { margin-bottom: 24px; }
 .status-summary dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .paid-amount { color: #28603d; }
@@ -199,28 +206,28 @@ td { padding: 0; }
 .distribution-row meter { width: 100%; height: 12px; accent-color: #28583d; }
 .distribution-row strong { text-align: right; font-weight: 600; }
 .overview-empty { margin-bottom: 20px; font-size: 13px; color: #627568; line-height: 1.8; }
-.due-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
-.due-card { padding: 20px; display: flex; gap: 14px; align-items: flex-start; }
+.due-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; margin-bottom: 24px; }
+.due-card { padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
 .due-card h2 { font-size: 13px; }
-.due-icon { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.due-icon { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
 .due-overdue .due-icon { background: #fdeeea; color: #a0392c; }
 .due-upcoming .due-icon { background: #e8f1ec; color: #28603d; }
 .due-body { min-width: 0; flex: 1; }
-.due-count { font-size: 26px; font-weight: 650; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.due-count { font-size: 22px; font-weight: 650; margin-top: 5px; font-variant-numeric: tabular-nums; }
 .due-count span { font-size: 12px; font-weight: 550; color: #65746d; }
 .due-overdue .due-count { color: #a0392c; }
-.due-amounts { margin: 12px 0 0; }
-.due-amounts > div { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid #edf0ed; font-size: 12px; }
+.due-amounts { margin: 8px 0 0; }
+.due-amounts > div { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid #edf0ed; font-size: 11px; }
 .due-amounts dt { color: #65746d; }
 .due-amounts dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.due-empty { margin-top: 12px; font-size: 12px; color: #65746d; line-height: 1.7; }
-.due-card .field-help { margin-top: 12px; }
-.due-record-list { max-height: 320px; overflow-y: auto; margin: 12px 0 0; padding: 0; border-top: 1px solid #edf0ed; list-style: none; }
-.due-record-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #edf0ed; }
-.due-record-main { display: grid; gap: 4px; min-width: 0; font-size: 11px; }
-.due-record-main strong { overflow-wrap: anywhere; font-size: 12px; }
+.due-empty { margin-top: 8px; font-size: 11px; color: #65746d; line-height: 1.6; }
+.due-card .field-help { margin-top: 8px; font-size: 10px; line-height: 1.55; }
+.due-record-list { max-height: 240px; overflow-y: auto; margin: 8px 0 0; padding: 0; border-top: 1px solid #edf0ed; list-style: none; }
+.due-record-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #edf0ed; }
+.due-record-main { display: grid; gap: 3px; min-width: 0; font-size: 10px; }
+.due-record-main strong { overflow-wrap: anywhere; font-size: 11px; }
 .due-record-main span { color: #65746d; overflow-wrap: anywhere; }
-.due-record-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 11px; white-space: nowrap; }
+.due-record-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 10px; white-space: nowrap; }
 .due-record-meta strong { font-variant-numeric: tabular-nums; }
 .due-record-meta time { color: #65746d; }
 .status-composition { margin-top: 20px; }
@@ -327,7 +334,7 @@ td { padding: 0; }
   .search-field { flex: 1 1 100%; }
   .paid-trend-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .currency-summary-grid { grid-template-columns: 1fr; }
-  .currency-summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .currency-summary:not(.status-summary) .currency-summary-metrics { gap: 10px 14px; }
 }
 
 @media (max-width: 1250px) {
@@ -412,9 +419,9 @@ td { padding: 0; }
   .settings-card { padding: 20px; }
   .payment-form-grid { grid-template-columns: 1fr; }
   .form-actions > button { width: 100%; }
-  .currency-summary:not(.status-summary) dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .currency-summary:not(.status-summary) .currency-summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .status-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .currency-summary dd { font-size: 22px; }
+  .currency-summary.status-summary dd { font-size: 22px; }
   .due-grid { grid-template-columns: 1fr; gap: 14px; }
   .due-record-list { max-height: 280px; }
   .due-record-list li { grid-template-columns: minmax(0, 1fr); gap: 8px; }

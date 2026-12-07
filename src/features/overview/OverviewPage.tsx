@@ -222,8 +222,8 @@ export function OverviewPage() {
                 <div className="paid-progress" aria-hidden="true">
                   <span style={{ width: `${(summary.paidRatio ?? 0) * 100}%` }} />
                 </div>
-                <dl>
-                  <div><dt>Toplam tutar</dt><dd>{formatMoney(summary.total, summary.code)}</dd></div>
+                <dl className="currency-summary-metrics">
+                  <div className="currency-summary-total"><dt>Toplam tutar</dt><dd>{formatMoney(summary.total, summary.code)}</dd></div>
                   <div><dt>Ödenen tutar</dt><dd className="paid-amount">{formatMoney(summary.paid, summary.code)}</dd></div>
                   <div><dt>Ödenmeyen tutar</dt><dd>{formatMoney(summary.unpaid, summary.code)}</dd></div>
                   <div><dt>Ödenen tutar oranı</dt><dd>{summary.paidRatio === null ? '—' : percentFormat.format(summary.paidRatio)}</dd></div>
