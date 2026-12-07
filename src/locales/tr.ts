@@ -5,13 +5,16 @@ export const tr = {
     overview: 'Genel Bakış',
     payments: 'Ödemeler',
     cashbook: 'Kasa Defteri',
+    checks: 'Çek Yönetimi',
     collections: 'Tahsilatlar',
     calendar: 'Takvim',
     firms: 'Firmalar',
     departments: 'Departmanlar',
     documents: 'Belgeler',
-    users: 'Kullanıcı Yönetimi',
     settings: 'Ayarlar',
+  },
+  checks: {
+    description: 'Çek Yönetimi bölümü çalışma halindedir. İçeriği daha sonra eklenecektir.',
   },
   cashbook: {
     eyebrow: 'KASA HAREKETLERİ',

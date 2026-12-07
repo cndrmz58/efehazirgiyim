@@ -1,6 +1,6 @@
 import {
-  ArrowDownLeft, ArrowUpRight, BookOpen, Building2, CalendarDays, ChevronRight,
-  CircleHelp, Files, Handshake, LayoutGrid, Menu, Settings, ShieldCheck, X,
+  ArrowDownLeft, ArrowUpRight, BookOpen, Building2, CalendarDays, ChevronRight, FileCheck2,
+  CircleHelp, Files, Handshake, LayoutGrid, Menu, Settings, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
@@ -23,25 +23,25 @@ const navigation = [
   { path: '/overview', label: tr.navigation.overview, icon: LayoutGrid },
   { path: '/payments', label: tr.navigation.payments, icon: ArrowUpRight },
   { path: '/cashbook', label: tr.navigation.cashbook, icon: BookOpen },
+  { path: '/checks', label: tr.navigation.checks, icon: FileCheck2 },
   { path: '/collections', label: tr.navigation.collections, icon: ArrowDownLeft },
   { path: '/calendar', label: tr.navigation.calendar, icon: CalendarDays },
   { path: '/firms', label: tr.navigation.firms, icon: Handshake },
   { path: '/departments', label: tr.navigation.departments, icon: Building2 },
   { path: '/documents', label: tr.navigation.documents, icon: Files },
-  { path: '/users', label: tr.navigation.users, icon: ShieldCheck },
   { path: '/settings', label: tr.navigation.settings, icon: Settings },
 ]
 
 const AuthPage = lazy(() => import('../features/auth/AuthPage'))
 const AuthGate = lazy(() => import('../features/auth/AuthPage').then(({ AuthGate: Gate }) => ({ default: Gate })))
 
-function PlannedPage({ title }: { title: string }) {
+function PlannedPage({ title, description }: { title: string; description?: string }) {
   return (
     <>
       <header className="page-heading"><div><p className="eyebrow">ÇALIŞMA ALANI</p><h1>{title}</h1></div></header>
       <section className="settings-card">
         <h2>Bu bölüm sonraki aşamada hazırlanacak</h2>
-        <p className="page-description">Şu anda ödeme tablosu, Genel Bakış, Firmalar ve Kasa Defteri arayüzü kullanılabilir.</p>
+        <p className="page-description">{description ?? 'Şu anda ödeme tablosu, Genel Bakış, Firmalar ve Kasa Defteri arayüzü kullanılabilir.'}</p>
         <Link className="button-text inline-flex mt-5" to="/payments">Ödeme tablosuna dön <ChevronRight size={18} aria-hidden="true" /></Link>
       </section>
     </>
@@ -97,7 +97,7 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
         <nav aria-label="Ana menü">
           {navigation.map(({ path, label, icon: Icon }) => {
             const content = <><Icon size={19} aria-hidden="true" /><span>{label}</span></>
-            return path === '/overview' || path === '/payments' || path === '/firms' || path === '/cashbook' || path === '/calendar' ? (
+            return path === '/overview' || path === '/payments' || path === '/firms' || path === '/cashbook' || path === '/calendar' || path === '/checks' ? (
               <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`} onClick={() => setMenuOpen(false)}>
                 {content}
               </NavLink>
@@ -131,8 +131,9 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/firms" element={<FirmsPage />} />
             <Route path="/cashbook" element={<CashbookWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
+            <Route path="/checks" element={<PlannedPage title={tr.navigation.checks} description={tr.checks.description} />} />
             <Route path="/settings" element={<SettingsPage />} />
-            {navigation.filter(({ path }) => !['/payments', '/settings', '/overview', '/firms', '/cashbook', '/calendar'].includes(path)).map(({ path, label }) => (
+            {navigation.filter(({ path }) => !['/payments', '/settings', '/overview', '/firms', '/cashbook', '/calendar', '/checks'].includes(path)).map(({ path, label }) => (
               <Route key={path} path={path} element={<PlannedPage title={label} />} />
             ))}
             <Route path="*" element={<PlannedPage title="Sayfa bulunamadı" />} />

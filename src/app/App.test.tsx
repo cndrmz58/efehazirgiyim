@@ -65,12 +65,13 @@ describe('Türkçe ödeme çalışma alanı', () => {
     await user.click(screen.getByRole('button', { name: 'Menüyü aç' }))
     expect(screen.getByRole('button', { name: 'Menüyü kapat' })).toHaveAttribute('aria-expanded', 'true')
 
-    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Takvim', 'Firmalar'])
-    for (const name of ['Tahsilatlar', 'Departmanlar', 'Belgeler', 'Kullanıcı Yönetimi', 'Ayarlar']) {
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar'])
+    for (const name of ['Tahsilatlar', 'Departmanlar', 'Belgeler', 'Ayarlar']) {
       const item = menu.getByRole('button', { name })
       expect(item).toBeDisabled()
       await user.click(item)
     }
+    expect(menu.queryByRole('button', { name: 'Kullanıcı Yönetimi' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Menüyü kapat' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByRole('heading', { name: 'Ödemeler', level: 1 })).toBeVisible()
 
@@ -87,6 +88,17 @@ describe('Türkçe ödeme çalışma alanı', () => {
     await user.click(menu.getByRole('link', { name: 'Ödemeler' }))
     expect(screen.getByRole('button', { name: 'Menüyü aç' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('heading', { name: 'Ödemeler', level: 1 })).toBeVisible()
+  })
+
+  it('Çek Yönetimini çalışma halinde mesajıyla açar', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.click(screen.getByRole('link', { name: 'Çek Yönetimi' }))
+
+    expect(screen.getByRole('heading', { name: 'Çek Yönetimi', level: 1 })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Çek Yönetimi' })).toHaveClass('nav-link-active')
+    expect(screen.getByText('Çek Yönetimi bölümü çalışma halindedir. İçeriği daha sonra eklenecektir.')).toBeVisible()
   })
 
   it('Firmalar dizinini boş ve kayıt altyapısı olmadan açar', () => {
