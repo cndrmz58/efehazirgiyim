@@ -90,7 +90,7 @@ describe('Türkçe ödeme çalışma alanı', () => {
     expect(screen.getByRole('heading', { name: 'Ödemeler', level: 1 })).toBeVisible()
   })
 
-  it('Çek Yönetimini çalışma halinde mesajıyla açar', async () => {
+  it('Çek Yönetimini yapılandırılmamış bağlantı uyarısıyla açar', async () => {
     const user = userEvent.setup()
     renderApp()
 
@@ -98,7 +98,7 @@ describe('Türkçe ödeme çalışma alanı', () => {
 
     expect(screen.getByRole('heading', { name: 'Çek Yönetimi', level: 1 })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Çek Yönetimi' })).toHaveClass('nav-link-active')
-    expect(screen.getByText('Çek Yönetimi bölümü çalışma halindedir. İçeriği daha sonra eklenecektir.')).toBeVisible()
+    expect(screen.getByText('Çek veri bağlantısı yapılandırılmadı.')).toBeVisible()
   })
 
   it('Firmalar dizinini boş ve kayıt altyapısı olmadan açar', () => {

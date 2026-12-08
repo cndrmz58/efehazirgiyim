@@ -47,6 +47,10 @@ already-applied migration. SQL regression tests live in
   adds `Araç Giderleri` and `Yevmiyeci Ödemesi` without changing existing rows.
   The owner reports applying the equivalent SQL manually; hosted state and
   migration history have not been independently verified.
+- [Cheque register](./supabase/migrations/20261208210000_check_management.sql):
+  independent organization-scoped incoming/outgoing cheque records. All active
+  members read; the trusted accounting account creates and edits; organization
+  admins delete. Migration and operator activation must precede deployment.
 
 ## Approved manual cashbook (`public.cashbook_entries`)
 
@@ -105,6 +109,52 @@ deployment procedure below. Do not run regression-test fixtures in production.
 Deploy the matching frontend afterward. No new environment variables, secret
 keys, or external services are required. Hosted application and account flows
 must still be verified after deployment.
+
+## Approved cheque register (`public.checks`)
+
+This is a manual, organization-scoped register, separate from payments and the
+cashbook. `direction` is `issued` or `received`. Each row has a required
+counterparty name and cheque number, optional bank and handover date, positive
+exact `numeric` amount below `1000000000000` with at most two fractional digits,
+currency `TRY`, `EUR`, or `USD`, required finite cheque and due dates, a
+direction-specific manually selected status, optional actual completion date,
+and optional notes (up to 2,000 characters). Check numbers are not assumed
+globally unique. Amounts are read as text and handled as integer minor units;
+currencies are never combined or converted.
+
+Issued statuses are `preparing`, `issued`, `paid`, `returned`, and `cancelled`.
+Received statuses are `portfolio`, `deposited`, `collected`, `endorsed`,
+`dishonored`, and `returned`. Paid/collected rows require an actual
+`completed_on` date; other statuses require it to be null. Statuses are
+manually editable, with no automatic transition, payment, collection, or
+cashbook side effect. A handover date is informational and does not imply a
+status.
+
+Every active organization member can read its checks. The single active
+membership assigned `checks_role = 'accountant'` can insert and update; only
+active organization admins can delete. Admins who are not the assigned
+accountant remain read-only except for deletion. The checks role is independent
+of payment and cashbook permissions, cannot be changed through the browser, and
+is assigned to the confirmed accounting account by trusted operator SQL. A
+partial unique index allows at most one checks accountant per organization.
+Anonymous users and the service role have no table access.
+
+Identity and organization are immutable. Revisions and actor/time metadata are
+server-stamped; edits and admin deletes use the last-seen revision and report
+conflicts. `public.checks_audit` records append-only full old/new row snapshots
+for inserts, updates, and deletes. Only active organization admins can read
+audit rows; API roles cannot modify them. There are no sample records, links to
+payments/firms, or external financial side effects.
+
+Deployment: apply `20261208210000_check_management.sql` after existing
+migrations, then run [enable_checks.sql](./supabase/operators/enable_checks.sql)
+as database owner. The operator resolves the existing confirmed accounting
+Auth account and its single active organization membership, fails on missing or
+ambiguous identity/membership, and assigns only the checks role; it creates no
+account, membership, or financial data. Verify the actual organization and
+role assignment before deploying the matching frontend. Test member read-only,
+accountant create/edit, admin delete, cross-organization denial, and audit
+immutability in a disposable database before production use.
 
 ## Manual payments (`public.payments`)
 
@@ -204,8 +254,8 @@ assignment before enabling the frontend; do not run test fixtures in production.
 The Erkan and Kesim account labels still require the verified assignments above.
 
 Use a database owner only for migrations and disposable SQL tests; no product
-workflow should use owner credentials. Collections, settlements, currency
-conversion, and storage are out of scope.
+workflow should use owner credentials. Automated collections, settlements,
+currency conversion, and storage are out of scope.
 
 ## Local SQL validation
 

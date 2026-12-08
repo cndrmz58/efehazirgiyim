@@ -267,6 +267,44 @@ td { padding: 0; }
 .firm-empty-state h3 { color: #354c3e; font-size: 14px; font-weight: 650; }
 .firm-empty-state p { margin-top: 7px; color: #65746d; font-size: 12px; line-height: 1.7; }
 .firm-backend-note { margin-top: 12px; }
+.workspace main:has(.checks-page) { padding-top: 18px; }
+.checks-page .page-heading { align-items: center; gap: 12px; margin-bottom: 16px; }
+.checks-page h1 { font-size: clamp(24px, 2.4vw, 28px); }
+.checks-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.check-overview { display: grid; gap: 12px; margin-bottom: 14px; }
+.check-overview-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.check-count-card { padding: 14px 18px; }
+.check-count-card span, .check-currency-card > span { display: block; color: #65746d; font-size: 11px; }
+.check-count-card strong { display: block; margin-top: 6px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.check-overdue { color: #b42318; }
+.check-currency-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.check-currency-card { padding: 14px 18px; }
+.check-currency-card h2 { color: #65746d; font-size: 11px; font-weight: 550; }
+.check-currency-card strong { display: block; margin: 7px 0 4px; font-size: clamp(17px, 1.8vw, 22px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.checks-filters { display: grid; grid-template-columns: minmax(230px, 1.6fr) repeat(4, minmax(115px, 1fr)); gap: 10px; align-items: end; padding: 14px 16px; margin-bottom: 12px; border: 1px solid #e1e7e3; border-radius: 10px; background: white; }
+.check-direction-tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.check-direction-tabs .button-secondary { min-height: 38px; padding-block: 7px; }
+.check-direction-tabs .button-secondary[aria-pressed="true"] { border-color: #9cbead; background: #e8f1ec; color: #174b3d; }
+.checks-filters .filter-field select { min-height: 42px; font-size: 12px; }
+.checks-filters .filter-reset { justify-self: start; margin: 0; }
+.checks-organization-select { margin-bottom: 12px; }
+.checks-organization-select .filter-field { max-width: 320px; }
+.check-list .table-card-heading { padding: 14px 20px; }
+.check-list table { min-width: 1120px; }
+.check-list th { padding-block: 12px; }
+.check-list .payment-row td { padding: 8px 12px; vertical-align: middle; overflow-wrap: anywhere; }
+.check-list .payment-row td:first-child { min-width: 90px; padding-left: 20px; }
+.check-notes { display: block; max-width: 240px; margin-top: 4px; white-space: pre-wrap; }
+.check-status { display: inline-block; padding: 4px 8px; border-radius: 5px; background: #eef3ef; color: #42584b; font-size: 10px; font-weight: 650; white-space: nowrap; }
+.check-status-preparing, .check-status-issued, .check-status-portfolio, .check-status-deposited { background: #fbf0d8; color: #80581e; }
+.check-status-paid, .check-status-collected { background: #e7f2e9; color: #20583b; }
+.check-status-returned, .check-status-cancelled, .check-status-dishonored { background: #fff0ed; color: #a0392c; }
+.check-status-endorsed { background: #e7f1f8; color: #315a79; }
+.check-scroll-hint { display: none; padding: 0 20px 10px; color: #576b5e; font-size: 11px; }
+.check-editor { margin: 0; padding: clamp(18px, 3vw, 28px); border: 1px solid #dce5df; box-shadow: 0 24px 70px #10231c40; }
+.editor-dialog .check-editor { margin: 0; }
+.checks-page .entry-help { text-align: left; }
+.checks-page .table-footer { justify-content: flex-start; }
 .workspace main:has(.cashbook-page) { padding-top: 18px; }
 .cashbook-page .page-heading { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 12px; }
 .cashbook-page h1 { font-size: clamp(24px, 2.4vw, 28px); }
@@ -326,6 +364,8 @@ td { padding: 0; }
   .cashbook-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cashbook-filters .search-field { grid-column: 1 / -1; }
   .cashbook-filters .filter-reset { justify-self: start; }
+  .checks-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .checks-filters .search-field { grid-column: 1 / -1; }
   .sidebar { width: 224px; padding-inline: 12px; }
   main { padding-inline: 24px; }
   .workspace-header { padding-inline: 24px; }
@@ -354,10 +394,19 @@ td { padding: 0; }
   .payment-desktop-actions { display: none; }
   .populated-payment-table .payment-row td { padding: 6px 8px; vertical-align: middle; }
   .payment-scroll-hint { display: block; padding: 0 24px 10px; color: #576b5e; font-size: 11px; }
+  .check-scroll-hint { display: block; }
 }
 
 @media (max-width: 767px) {
   .cashbook-month-bar { left: 0; padding-inline: calc(12px + env(safe-area-inset-left)) calc(12px + env(safe-area-inset-right)); }
+  .checks-page .page-heading { align-items: flex-start; }
+  .checks-header-actions { flex-direction: column-reverse; align-items: stretch; }
+  .checks-header-actions > * { width: 100%; }
+  .check-overview-counts, .check-currency-grid { grid-template-columns: 1fr; }
+  .checks-filters { grid-template-columns: 1fr; padding: 14px 16px; }
+  .checks-filters .search-field { grid-column: auto; }
+  .check-direction-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .check-direction-tabs .button-secondary { padding-inline: 8px; font-size: 10px; }
   .cashbook-balance.settings-card { padding: 14px 16px; margin-bottom: 12px; }
   .cashbook-balance dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   .cashbook-current-balance { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-left: 0; border-top: 1px solid #dce5df; padding: 10px 0 0; }

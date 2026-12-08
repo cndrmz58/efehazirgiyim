@@ -127,7 +127,7 @@ test('üretim çıktısında tablo ve gezinme ekran boyutuna uyum sağlar', asyn
     await expect(menu).toBeVisible()
   }
 
-  await expect(menu.getByRole('link')).toHaveText(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Takvim', 'Firmalar'])
+  await expect(menu.getByRole('link')).toHaveText(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar'])
   const settings = menu.getByRole('button', { name: 'Ayarlar' })
   await expect(settings).toBeVisible()
   await expect(settings).toBeDisabled()

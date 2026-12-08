@@ -25,9 +25,13 @@ function filters(url: URL) {
 const matches = (row: Row, conditions: readonly (readonly [string, string])[]) =>
   conditions.every(([key, value]) => String(row[key]) === value)
 
-export async function mockSupabase(context: BrowserContext, options: { cashbookRole?: 'accountant' | null } = {}) {
+export async function mockSupabase(context: BrowserContext, options: {
+  cashbookRole?: 'accountant' | null
+  checksRole?: 'accountant' | null
+} = {}) {
   const paymentRows: Row[] = []
   const cashbookRows: Row[] = []
+  const checksRows: Row[] = []
   let sequence = 0
 
   await context.route('**/auth/v1/**', async (route: Route) => {
@@ -48,7 +52,13 @@ export async function mockSupabase(context: BrowserContext, options: { cashbookR
       return route.fulfill({ json: [{ id: organizationId, name: 'Şirket' }] })
     }
     if (method === 'GET' && table === 'organization_memberships') {
-      return route.fulfill({ json: [{ organization_id: organizationId, role: 'admin', payment_role: null, cashbook_role: options.cashbookRole ?? null }] })
+      return route.fulfill({ json: [{
+        organization_id: organizationId,
+        role: 'admin',
+        payment_role: null,
+        cashbook_role: options.cashbookRole ?? null,
+        checks_role: options.checksRole ?? null,
+      }] })
     }
     if (method === 'GET' && table === 'payment_creator_labels') {
       return route.fulfill({ json: [{ organization_id: organizationId, user_id: userId, display_name: 'Muhasebe' }], headers: {
@@ -64,8 +74,8 @@ export async function mockSupabase(context: BrowserContext, options: { cashbookR
         'content-range': '*/0',
       } })
     }
-    if (table !== 'payments' && table !== 'cashbook_entries') return route.fulfill({ status: 404, json: {} })
-    const rows = table === 'payments' ? paymentRows : cashbookRows
+    if (table !== 'payments' && table !== 'cashbook_entries' && table !== 'checks') return route.fulfill({ status: 404, json: {} })
+    const rows = table === 'payments' ? paymentRows : table === 'cashbook_entries' ? cashbookRows : checksRows
 
     const conditions = filters(url)
     if (method === 'GET') {

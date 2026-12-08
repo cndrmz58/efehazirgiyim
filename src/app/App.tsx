@@ -12,6 +12,7 @@ import { OverviewPage } from '../features/overview/OverviewPage'
 import { FirmsPage } from '../features/firms/FirmsPage'
 import { CashbookWorkspace } from '../features/cashbook/CashbookWorkspace'
 import { CalendarPage } from '../features/calendar/CalendarPage'
+import { ChecksWorkspace } from '../features/checks/ChecksWorkspace'
 import { PaymentsProvider } from '../features/payments/PaymentsProvider'
 import { getLoginClient, type AuthConfig } from '../features/auth/auth-client'
 import { AccountMenu } from '../components/AccountMenu'
@@ -131,7 +132,7 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/firms" element={<FirmsPage />} />
             <Route path="/cashbook" element={<CashbookWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
-            <Route path="/checks" element={<PlannedPage title={tr.navigation.checks} description={tr.checks.description} />} />
+            <Route path="/checks" element={<ChecksWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/settings" element={<SettingsPage />} />
             {navigation.filter(({ path }) => !['/payments', '/settings', '/overview', '/firms', '/cashbook', '/calendar', '/checks'].includes(path)).map(({ path, label }) => (
               <Route key={path} path={path} element={<PlannedPage title={label} />} />

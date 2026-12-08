@@ -4,7 +4,7 @@ Private payment and collection management for EFE HAZIR GIYIM.
 
 - Company website: https://www.efehazirgiyim.com
 - Planned application address: https://app.efehazirgiyim.com
-- Status: **Supabase-backed payment table behind login; organization-wide payment access is applied to the production database, with frontend deployment and flow verification pending.**
+- Status: **Supabase-backed payment table behind login; organization-wide payment access is applied to the production database, with frontend deployment and flow verification pending. Cheque register implementation is in this repository; its migration and accounting-role activation are not yet verified in production.**
 
 The Supabase foundation adds invite-based login, password recovery, and
 versioned RLS migrations for organizations, departments, and payments.
@@ -91,6 +91,26 @@ mutation has an append-only audit snapshot, and revision-checked edits/deletes
 report conflicts without losing open form input. Use **Yenile** for other users'
 changes. Failed, invalid or row-limit-truncated responses never produce totals.
 
+The **Çek Yönetimi** (`/checks`) is a separate manual register for checks given
+and received. It includes counterparty name, cheque number, optional bank and
+handover date, exact amount and currency, cheque date, due date, status, optional
+completion date, and notes. Issued checks use Hazırlanıyor, Verildi, Ödendi,
+İade edildi, or İptal; received checks use Portföyde, Bankaya verildi, Tahsil
+edildi, Ciro edildi, Karşılıksız, or İade edildi. Paid/collected records require
+their actual completion date. Search and filters cover counterparty, check
+number, bank, direction, status, currency, and due month/year. Open amounts are
+summarized per currency; currencies are never combined or converted.
+
+All active organization members can read the register. The separately assigned
+accounting account can create and edit; organization admins can delete. Admins
+without the accounting assignment otherwise have read-only access. Every
+mutation is audited, with revision checks on edits and deletes. Status changes
+are manual and never create or change payment, collection, or cashbook records.
+Counterparties are free text until a persistent Firmalar data contract is
+approved. Apply the cheque migration and run
+[enable_checks.sql](./supabase/operators/enable_checks.sql) as database owner
+before deploying; see [database.md](./database.md#approved-cheque-register-publicchecks).
+
 ### Activating Kasa Defteri
 
 1. Back up the target database. In Supabase SQL Editor, apply
@@ -118,7 +138,7 @@ changes. Failed, invalid or row-limit-truncated responses never produce totals.
    CRUD and another active member's read-only access in the deployed app.
 
 **Ödemeler**, **Genel Bakış**, **Takvim**, the UI-only **Firmalar** directory, and
-**Kasa Defteri** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
+**Kasa Defteri**, and **Çek Yönetimi** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
 visible but disabled.
 
 ### Using the payment table
