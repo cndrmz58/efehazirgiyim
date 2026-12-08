@@ -44,7 +44,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
 do $$
-declare created public.checks; changed integer; value numeric;
+declare created public.checks; changed integer; value numeric; currency_value text;
 begin
   insert into public.checks (
     organization_id, direction, counterparty, check_number, bank_name, amount,
@@ -64,7 +64,7 @@ begin
     check_date, due_on, status, completed_on
   ) values (
     created.organization_id, 'received', 'Customer', 'CHK-200', '150.25',
-    'EUR', '2026-11-18', '2026-12-18', 'collected', '2026-12-19'
+    'TRY', '2026-11-18', '2026-12-18', 'collected', '2026-12-19'
   );
 
   foreach value in array array[-1, 0, 0.001, 1.000, 1000000000000, 'NaN'::numeric, 'Infinity'::numeric] loop
@@ -99,12 +99,14 @@ begin
     raise exception 'Blank counterparty accepted';
   exception when check_violation then null;
   end;
-  begin
-    insert into public.checks (organization_id, direction, counterparty, check_number, amount, currency, check_date, due_on, status)
-    values (created.organization_id, 'issued', 'Supplier', 'bad', 1, 'GBP', '2026-11-20', '2026-12-20', 'preparing');
-    raise exception 'Unapproved currency accepted';
-  exception when check_violation then null;
-  end;
+  foreach currency_value in array array['EUR', 'USD', 'GBP'] loop
+    begin
+      insert into public.checks (organization_id, direction, counterparty, check_number, amount, currency, check_date, due_on, status)
+      values (created.organization_id, 'issued', 'Supplier', 'bad', 1, currency_value, '2026-11-20', '2026-12-20', 'preparing');
+      raise exception 'Non-TL cheque accepted: %', currency_value;
+    exception when check_violation then null;
+    end;
+  end loop;
   begin
     insert into public.checks (organization_id, direction, counterparty, check_number, amount, currency, check_date, due_on, status)
     values (created.organization_id, 'issued', 'Supplier', 'bad', 1, 'TRY', 'infinity', '2026-12-20', 'preparing');

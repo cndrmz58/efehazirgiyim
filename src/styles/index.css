@@ -272,16 +272,13 @@ td { padding: 0; }
 .checks-page h1 { font-size: clamp(24px, 2.4vw, 28px); }
 .checks-header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .check-overview { display: grid; gap: 12px; margin-bottom: 14px; }
-.check-overview-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.check-overview-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .check-count-card { padding: 14px 18px; }
-.check-count-card span, .check-currency-card > span { display: block; color: #65746d; font-size: 11px; }
+.check-count-card span { display: block; color: #65746d; font-size: 11px; }
 .check-count-card strong { display: block; margin-top: 6px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.check-amount-card strong { font-size: clamp(16px, 1.8vw, 22px); overflow-wrap: anywhere; }
 .check-overdue { color: #b42318; }
-.check-currency-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.check-currency-card { padding: 14px 18px; }
-.check-currency-card h2 { color: #65746d; font-size: 11px; font-weight: 550; }
-.check-currency-card strong { display: block; margin: 7px 0 4px; font-size: clamp(17px, 1.8vw, 22px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.checks-filters { display: grid; grid-template-columns: minmax(230px, 1.6fr) repeat(4, minmax(115px, 1fr)); gap: 10px; align-items: end; padding: 14px 16px; margin-bottom: 12px; border: 1px solid #e1e7e3; border-radius: 10px; background: white; }
+.checks-filters { display: grid; grid-template-columns: minmax(230px, 1.6fr) repeat(3, minmax(115px, 1fr)); gap: 10px; align-items: end; padding: 14px 16px; margin-bottom: 12px; border: 1px solid #e1e7e3; border-radius: 10px; background: white; }
 .check-direction-tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
 .check-direction-tabs .button-secondary { min-height: 38px; padding-block: 7px; }
 .check-direction-tabs .button-secondary[aria-pressed="true"] { border-color: #9cbead; background: #e8f1ec; color: #174b3d; }
@@ -366,6 +363,7 @@ td { padding: 0; }
   .cashbook-filters .filter-reset { justify-self: start; }
   .checks-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .checks-filters .search-field { grid-column: 1 / -1; }
+  .check-overview-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sidebar { width: 224px; padding-inline: 12px; }
   main { padding-inline: 24px; }
   .workspace-header { padding-inline: 24px; }
@@ -402,7 +400,7 @@ td { padding: 0; }
   .checks-page .page-heading { align-items: flex-start; }
   .checks-header-actions { flex-direction: column-reverse; align-items: stretch; }
   .checks-header-actions > * { width: 100%; }
-  .check-overview-counts, .check-currency-grid { grid-template-columns: 1fr; }
+  .check-overview-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .checks-filters { grid-template-columns: 1fr; padding: 14px 16px; }
   .checks-filters .search-field { grid-column: auto; }
   .check-direction-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }

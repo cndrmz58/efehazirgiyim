@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { currencies, type CurrencyCode } from '../../lib/currencies'
 import { decimalAmountSchema, formatMoney, toMinorUnits } from '../payments/payment-model'
 
+export const checkCurrency = 'TRY' as const
 export const checkDirections = ['issued', 'received'] as const
 export const checkStatuses = [
   'preparing', 'issued', 'paid', 'returned', 'cancelled',
@@ -24,7 +24,7 @@ const checkFields = z.object({
   checkNumber: z.string().trim().min(1, 'Çek numarasını girin.').max(100, 'En fazla 100 karakter girin.'),
   bankName: z.string().trim().max(100, 'En fazla 100 karakter girin.'),
   amount: positiveAmountSchema,
-  currency: z.enum(['TRY', 'EUR', 'USD']),
+  currency: z.literal(checkCurrency),
   checkDate: dateSchema,
   handoverOn: optionalDateSchema,
   dueOn: dateSchema,
@@ -80,33 +80,24 @@ export function summarizeChecks(checks: readonly CheckRecord[], today: string, h
     openCount: openChecks.length,
     overdueCount: openChecks.filter((check) => check.dueOn < today).length,
     upcomingCount: openChecks.filter((check) => check.dueOn >= today && check.dueOn <= horizon).length,
-    currencies: currencies.map(({ code, label }) => {
-      const records = openChecks.filter((check) => check.currency === code)
-      return {
-        code,
-        label,
-        count: records.length,
-        amount: records.reduce((sum, check) => sum + toMinorUnits(check.amount), 0n),
-      }
-    }),
+    openAmount: openChecks.reduce((sum, check) => sum + toMinorUnits(check.amount), 0n),
   }
 }
 
 export function filterChecks(
   checks: readonly CheckRecord[],
-  filters: { query: string; direction: string; status: string; currency: string; year: string; month: string },
+  filters: { query: string; direction: string; status: string; year: string; month: string },
 ) {
   const query = filters.query.trim().toLocaleLowerCase('tr-TR')
   return checks.filter((check) =>
     (!filters.direction || check.direction === filters.direction) &&
     (!filters.status || check.status === filters.status) &&
-    (!filters.currency || check.currency === filters.currency) &&
     (!filters.year || check.dueOn.startsWith(`${filters.year}-`)) &&
     (!filters.month || check.dueOn.slice(5, 7) === filters.month) &&
     (!query || `${check.counterparty} ${check.checkNumber} ${check.bankName} ${check.notes}`.toLocaleLowerCase('tr-TR').includes(query)),
   )
 }
 
-export function formatCheckAmount(amount: string, currency: CurrencyCode) {
-  return formatMoney(toMinorUnits(amount), currency)
+export function formatCheckAmount(amount: string) {
+  return formatMoney(toMinorUnits(amount), checkCurrency)
 }

@@ -116,11 +116,11 @@ This is a manual, organization-scoped register, separate from payments and the
 cashbook. `direction` is `issued` or `received`. Each row has a required
 counterparty name and cheque number, optional bank and handover date, positive
 exact `numeric` amount below `1000000000000` with at most two fractional digits,
-currency `TRY`, `EUR`, or `USD`, required finite cheque and due dates, a
-direction-specific manually selected status, optional actual completion date,
-and optional notes (up to 2,000 characters). Check numbers are not assumed
-globally unique. Amounts are read as text and handled as integer minor units;
-currencies are never combined or converted.
+currency `TRY` only, required finite cheque and due dates, a direction-specific
+manually selected status, optional actual completion date, and optional notes
+(up to 2,000 characters). Check numbers are not assumed globally unique.
+Amounts are read as text and handled as integer minor units; cheque amounts are
+always in Turkish lira, with no currency conversion.
 
 Issued statuses are `preparing`, `issued`, `paid`, `returned`, and `cancelled`.
 Received statuses are `portfolio`, `deposited`, `collected`, `endorsed`,
@@ -147,12 +147,16 @@ audit rows; API roles cannot modify them. There are no sample records, links to
 payments/firms, or external financial side effects.
 
 Deployment: apply `20261208210000_check_management.sql` after existing
-migrations, then run [enable_checks.sql](./supabase/operators/enable_checks.sql)
-as database owner. The operator resolves the existing confirmed accounting
-Auth account and its single active organization membership, fails on missing or
-ambiguous identity/membership, and assigns only the checks role; it creates no
-account, membership, or financial data. Verify the actual organization and
-role assignment before deploying the matching frontend. Test member read-only,
+migrations, then apply
+`20261208211000_checks_try_only.sql`. The latter adds a database constraint and
+stops without changing data if non-TRY cheque rows already exist; review those
+rows rather than converting or relabeling amounts automatically. Then run
+[enable_checks.sql](./supabase/operators/enable_checks.sql) as database owner.
+The operator resolves the existing confirmed accounting Auth account and its
+single active organization membership, fails on missing or ambiguous
+identity/membership, and assigns only the checks role; it creates no account,
+membership, or financial data. Verify the actual organization and role
+assignment before deploying the matching frontend. Test member read-only,
 accountant create/edit, admin delete, cross-organization denial, and audit
 immutability in a disposable database before production use.
 

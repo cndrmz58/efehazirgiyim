@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { z } from 'zod'
-import { currencies, defaultCurrency } from '../../lib/currencies'
 import { tr } from '../../locales/tr'
 import { TurkishDateInput } from '../payments/TurkishDateInput'
-import { checkInputSchema, checkStatuses, type CheckDirection, type CheckInput, type CheckRecord, type CheckStatus } from './check-model'
+import { checkCurrency, checkInputSchema, checkStatuses, type CheckDirection, type CheckInput, type CheckRecord, type CheckStatus } from './check-model'
 import type { ChecksOrganization } from './check-repository'
 
 type FormValues = {
@@ -13,7 +12,6 @@ type FormValues = {
   checkNumber: string
   bankName: string
   amount: string
-  currency: string
   checkDate: string
   handoverOn: string
   dueOn: string
@@ -50,7 +48,6 @@ export function CheckForm({ original, organizations, organizationId, busy, error
     checkNumber: original.checkNumber,
     bankName: original.bankName,
     amount: original.amount,
-    currency: original.currency,
     checkDate: original.checkDate,
     handoverOn: original.handoverOn,
     dueOn: original.dueOn,
@@ -64,7 +61,6 @@ export function CheckForm({ original, organizations, organizationId, busy, error
     checkNumber: '',
     bankName: '',
     amount: '',
-    currency: defaultCurrency,
     checkDate: '',
     handoverOn: '',
     dueOn: '',
@@ -93,7 +89,6 @@ export function CheckForm({ original, organizations, organizationId, busy, error
         case 'checkNumber': return { ...current, checkNumber: value }
         case 'bankName': return { ...current, bankName: value }
         case 'amount': return { ...current, amount: value }
-        case 'currency': return { ...current, currency: value }
         case 'checkDate': return { ...current, checkDate: value }
         case 'handoverOn': return { ...current, handoverOn: value }
         case 'dueOn': return { ...current, dueOn: value }
@@ -149,7 +144,7 @@ export function CheckForm({ original, organizations, organizationId, busy, error
       {actionError && <p className="form-error" role="alert">{actionError}</p>}
       <form aria-label={tr.checks.form} aria-busy={busy} noValidate onSubmit={(event) => {
         event.preventDefault()
-        const parsed = checkInputSchema.safeParse(values)
+        const parsed = checkInputSchema.safeParse({ ...values, currency: checkCurrency })
         if (!parsed.success) {
           setErrors(z.flattenError(parsed.error).fieldErrors)
           return
@@ -195,10 +190,6 @@ export function CheckForm({ original, organizations, organizationId, busy, error
             <input {...field('amount')} inputMode="decimal" placeholder="Örn. 1250,50" required />
             <span className="field-help">{tr.checks.amountHelp}</span>
             {error('amount')}
-          </label>
-          <label className="form-field" htmlFor="check-currency">{tr.checks.currency}
-            <select {...field('currency')}>{currencies.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}</select>
-            {error('currency')}
           </label>
           {dateField('checkDate', tr.checks.checkDate, true)}
           {dateField('dueOn', tr.checks.dueDate, true)}

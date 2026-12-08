@@ -15,6 +15,7 @@ test('muhasebe çek ekler, düzenler ve admin denetimli siler', async ({ context
 
   await page.getByRole('button', { name: 'Çek ekle' }).click()
   const form = page.getByRole('form', { name: 'Çek kayıt formu' })
+  await expect(form.getByLabel('Para birimi')).toHaveCount(0)
   await form.getByLabel('Çek yönü').selectOption('received')
   await form.getByLabel('Firma / kişi').fill('Müşteri')
   await form.getByLabel('Çek numarası').fill('CHK-200')
@@ -27,6 +28,7 @@ test('muhasebe çek ekler, düzenler ve admin denetimli siler', async ({ context
   await expect(page.getByText('Çek kaydı kaydedildi.')).toBeVisible()
   await expect(page.getByText('Müşteri', { exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Yatay kaydırılabilir çek kayıt tablosu' }).getByText('1.250,50 TL')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Açık çek' })).toContainText('1.250,50 TL')
   if (isMobile) {
     expect(await page.locator('#main-content').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true)
     const table = page.getByRole('region', { name: 'Yatay kaydırılabilir çek kayıt tablosu' })

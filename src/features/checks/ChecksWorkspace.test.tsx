@@ -103,6 +103,8 @@ describe('Supabase çek kayıtları', () => {
 
     expect(await screen.findByText('Tedarikçi')).toBeVisible()
     expect(screen.getAllByText('100,10 TL')).toHaveLength(2)
+    expect(screen.getByText('Açık çek tutarı')).toBeVisible()
+    expect(screen.queryByLabelText('Para birimi')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Çek ekle' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Çek kaydını düzenle:/ })).not.toBeInTheDocument()
     expect(requests.find(({ table }) => table === 'checks')?.url.searchParams.get('select')).toContain('amount::text')

@@ -92,14 +92,14 @@ report conflicts without losing open form input. Use **Yenile** for other users'
 changes. Failed, invalid or row-limit-truncated responses never produce totals.
 
 The **Çek Yönetimi** (`/checks`) is a separate manual register for checks given
-and received. It includes counterparty name, cheque number, optional bank and
-handover date, exact amount and currency, cheque date, due date, status, optional
-completion date, and notes. Issued checks use Hazırlanıyor, Verildi, Ödendi,
+and received, in Turkish lira only. It includes counterparty name, cheque number,
+optional bank and handover date, exact TL amount, cheque date, due date, status,
+optional completion date, and notes. Issued checks use Hazırlanıyor, Verildi, Ödendi,
 İade edildi, or İptal; received checks use Portföyde, Bankaya verildi, Tahsil
 edildi, Ciro edildi, Karşılıksız, or İade edildi. Paid/collected records require
 their actual completion date. Search and filters cover counterparty, check
-number, bank, direction, status, currency, and due month/year. Open amounts are
-summarized per currency; currencies are never combined or converted.
+number, bank, direction, status, and due month/year. The overview shows one
+exact TL total for open cheques; currency selection and conversion are not used.
 
 All active organization members can read the register. The separately assigned
 accounting account can create and edit; organization admins can delete. Admins
@@ -107,9 +107,11 @@ without the accounting assignment otherwise have read-only access. Every
 mutation is audited, with revision checks on edits and deletes. Status changes
 are manual and never create or change payment, collection, or cashbook records.
 Counterparties are free text until a persistent Firmalar data contract is
-approved. Apply the cheque migration and run
+approved. Apply the cheque register migration, then the TL-only constraint
+migration, and run
 [enable_checks.sql](./supabase/operators/enable_checks.sql) as database owner
-before deploying; see [database.md](./database.md#approved-cheque-register-publicchecks).
+before deploying; the TL-only migration stops if existing non-TL cheque rows
+need review. See [database.md](./database.md#approved-cheque-register-publicchecks).
 
 ### Activating Kasa Defteri
 

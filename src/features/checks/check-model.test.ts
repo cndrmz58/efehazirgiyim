@@ -51,6 +51,8 @@ describe('checkInputSchema', () => {
     expect(checkInputSchema.safeParse({ ...valid, status: 'paid', completedOn: '2026-12-20' }).success).toBe(true)
     expect(checkInputSchema.safeParse({ ...valid, amount: '0' }).success).toBe(false)
     expect(checkInputSchema.safeParse({ ...valid, amount: '1000000000000' }).success).toBe(false)
+    expect(checkInputSchema.safeParse({ ...valid, currency: 'EUR' }).success).toBe(false)
+    expect(checkInputSchema.safeParse({ ...valid, currency: 'USD' }).success).toBe(false)
   })
 
   it('requires completion dates only for successful settlement statuses', () => {
@@ -62,19 +64,17 @@ describe('checkInputSchema', () => {
 })
 
 describe('check summaries and filters', () => {
-  it('summarizes open checks by currency without combining currencies', () => {
+  it('summarizes all open cheques as exact TL amounts', () => {
     const summary = summarizeChecks([
       record(),
-      record({ id: '00000000-0000-4000-8000-000000000032', direction: 'received', status: 'portfolio', currency: 'EUR', amount: '50.25', dueOn: '2026-12-30' }),
+      record({ id: '00000000-0000-4000-8000-000000000032', direction: 'received', status: 'portfolio', amount: '50.25', dueOn: '2026-12-30' }),
       record({ id: '00000000-0000-4000-8000-000000000033', status: 'paid', completedOn: '2026-12-10' }),
     ], '2026-12-10')
 
     expect(summary.openCount).toBe(2)
     expect(summary.overdueCount).toBe(0)
     expect(summary.upcomingCount).toBe(2)
-    expect(summary.currencies.map(({ code, amount }) => [code, amount.toString()])).toEqual([
-      ['TRY', '10000'], ['EUR', '5025'], ['USD', '0'],
-    ])
+    expect(summary.openAmount.toString()).toBe('15025')
   })
 
   it('filters by direction, due period, status, and searchable counterparty/check number/bank', () => {
@@ -84,10 +84,9 @@ describe('check summaries and filters', () => {
       counterparty: 'Müşteri',
       checkNumber: 'CHK-200',
       bankName: 'Bank B',
-      currency: 'EUR',
       status: 'portfolio',
     })]
 
-    expect(filterChecks(checks, { query: 'bank b', direction: 'received', status: 'portfolio', currency: 'EUR', year: '2026', month: '12' })).toHaveLength(1)
+    expect(filterChecks(checks, { query: 'bank b', direction: 'received', status: 'portfolio', year: '2026', month: '12' })).toHaveLength(1)
   })
 })

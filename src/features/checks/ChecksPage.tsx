@@ -1,10 +1,9 @@
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { EditorDialog } from '../../components/EditorDialog'
-import { currencies } from '../../lib/currencies'
 import { tr } from '../../locales/tr'
 import { formatMoney, localIsoDate } from '../payments/payment-model'
-import { checkStatuses, filterChecks, formatCheckAmount, summarizeChecks, type CheckRecord } from './check-model'
+import { checkCurrency, checkStatuses, filterChecks, formatCheckAmount, summarizeChecks, type CheckRecord } from './check-model'
 
 function displayDate(date: string) {
   return date ? <time dateTime={date}>{date.split('-').reverse().join('.')}</time> : '—'
@@ -43,19 +42,17 @@ export function ChecksPage({
   const [direction, setDirection] = useState('')
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('')
-  const [currency, setCurrency] = useState('')
   const [year, setYear] = useState('')
   const [month, setMonth] = useState('')
-  const visibleChecks = checks === null ? [] : filterChecks(checks, { query, direction, status, currency, year, month })
+  const visibleChecks = checks === null ? [] : filterChecks(checks, { query, direction, status, year, month })
   const summary = checks === null ? null : summarizeChecks(checks, localIsoDate())
   const years = [...new Set((checks ?? []).map(({ dueOn }) => dueOn.slice(0, 4)))].sort((left, right) => right.localeCompare(left))
-  const filtersActive = Boolean(query.trim() || direction || status || currency || year || month)
+  const filtersActive = Boolean(query.trim() || direction || status || year || month)
 
   function clearFilters() {
     setQuery('')
     setDirection('')
     setStatus('')
-    setCurrency('')
     setYear('')
     setMonth('')
   }
@@ -92,15 +89,10 @@ export function ChecksPage({
               <span>{text.upcoming}</span>
               <strong>{summary?.upcomingCount ?? 0}</strong>
             </article>
-          </div>
-          <div className="check-currency-grid">
-            {summary?.currencies.map(({ code, label, count, amount }) => (
-              <article className="settings-card check-currency-card" key={code} aria-label={`${label} ${text.openChecks}`}>
-                <h2>{label}</h2>
-                <strong>{formatMoney(amount, code)}</strong>
-                <span>{count} {text.records}</span>
-              </article>
-            ))}
+            <article className="settings-card check-count-card check-amount-card">
+              <span>{text.openAmount}</span>
+              <strong>{formatMoney(summary?.openAmount ?? 0n, checkCurrency)}</strong>
+            </article>
           </div>
         </section>
 
@@ -122,13 +114,6 @@ export function ChecksPage({
             <select value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="">{text.allStatuses}</option>
               {checkStatuses.map((value) => <option key={value} value={value}>{text.statuses[value]}</option>)}
-            </select>
-          </label>
-          <label className="filter-field">
-            <span>{text.currency}</span>
-            <select value={currency} onChange={(event) => setCurrency(event.target.value)}>
-              <option value="">{text.allCurrencies}</option>
-              {currencies.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
             </select>
           </label>
           <label className="filter-field">
@@ -177,7 +162,7 @@ export function ChecksPage({
                   <td><strong>{check.counterparty}</strong>{check.notes && <span className="field-help check-notes">{check.notes}</span>}</td>
                   <td>{check.checkNumber}</td>
                   <td>{check.bankName || '—'}</td>
-                  <td className="amount-cell">{formatCheckAmount(check.amount, check.currency)}</td>
+                  <td className="amount-cell">{formatCheckAmount(check.amount)}</td>
                   <td>{displayDate(check.checkDate)}</td>
                   <td>{displayDate(check.handoverOn)}</td>
                   <td>{displayDate(check.dueOn)}</td>
@@ -199,7 +184,6 @@ export function ChecksPage({
           <footer className="table-footer">
             <span>{text.noWriteAccess}</span>
             <span>{text.noDeleteAccess}</span>
-            <span>Kur dönüşümü yapılmaz.</span>
           </footer>
         </section>
         <p className="entry-help" id="checks-write-note">{canEdit ? text.formDescription : text.noWriteAccess}</p>
