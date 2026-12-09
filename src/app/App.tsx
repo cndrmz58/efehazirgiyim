@@ -1,6 +1,6 @@
 import {
-  ArrowDownLeft, ArrowUpRight, BookOpen, Building2, CalendarDays, ChevronRight, FileCheck2,
-  CircleHelp, Files, Handshake, LayoutGrid, Menu, Settings, X,
+  ArrowDownLeft, ArrowUpRight, BookOpen, CalendarDays, ChevronRight, FileCheck2,
+  CircleHelp, Files, Handshake, LayoutGrid, Menu, Settings, StickyNote, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
@@ -13,6 +13,7 @@ import { FirmsPage } from '../features/firms/FirmsPage'
 import { CashbookWorkspace } from '../features/cashbook/CashbookWorkspace'
 import { CalendarPage } from '../features/calendar/CalendarPage'
 import { ChecksWorkspace } from '../features/checks/ChecksWorkspace'
+import { NotesPage } from '../features/notes/NotesPage'
 import { PaymentsProvider } from '../features/payments/PaymentsProvider'
 import { getLoginClient, type AuthConfig } from '../features/auth/auth-client'
 import { AccountMenu } from '../components/AccountMenu'
@@ -28,7 +29,7 @@ const navigation = [
   { path: '/collections', label: tr.navigation.collections, icon: ArrowDownLeft },
   { path: '/calendar', label: tr.navigation.calendar, icon: CalendarDays },
   { path: '/firms', label: tr.navigation.firms, icon: Handshake },
-  { path: '/departments', label: tr.navigation.departments, icon: Building2 },
+  { path: '/notes', label: tr.navigation.notes, icon: StickyNote },
   { path: '/documents', label: tr.navigation.documents, icon: Files },
   { path: '/settings', label: tr.navigation.settings, icon: Settings },
 ]
@@ -98,7 +99,7 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
         <nav aria-label="Ana menü">
           {navigation.map(({ path, label, icon: Icon }) => {
             const content = <><Icon size={19} aria-hidden="true" /><span>{label}</span></>
-            return path === '/overview' || path === '/payments' || path === '/firms' || path === '/cashbook' || path === '/calendar' || path === '/checks' ? (
+            return path === '/overview' || path === '/payments' || path === '/firms' || path === '/cashbook' || path === '/calendar' || path === '/checks' || path === '/notes' ? (
               <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`} onClick={() => setMenuOpen(false)}>
                 {content}
               </NavLink>
@@ -133,8 +134,9 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
             <Route path="/firms" element={<FirmsPage />} />
             <Route path="/cashbook" element={<CashbookWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/checks" element={<ChecksWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
+            <Route path="/notes" element={<NotesPage client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/settings" element={<SettingsPage />} />
-            {navigation.filter(({ path }) => !['/payments', '/settings', '/overview', '/firms', '/cashbook', '/calendar', '/checks'].includes(path)).map(({ path, label }) => (
+            {navigation.filter(({ path }) => !['/payments', '/settings', '/overview', '/firms', '/cashbook', '/calendar', '/checks', '/notes'].includes(path)).map(({ path, label }) => (
               <Route key={path} path={path} element={<PlannedPage title={label} />} />
             ))}
             <Route path="*" element={<PlannedPage title="Sayfa bulunamadı" />} />

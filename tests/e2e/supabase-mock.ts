@@ -32,6 +32,7 @@ export async function mockSupabase(context: BrowserContext, options: {
   const paymentRows: Row[] = []
   const cashbookRows: Row[] = []
   const checksRows: Row[] = []
+  const notesRows: Row[] = []
   let sequence = 0
 
   await context.route('**/auth/v1/**', async (route: Route) => {
@@ -74,8 +75,8 @@ export async function mockSupabase(context: BrowserContext, options: {
         'content-range': '*/0',
       } })
     }
-    if (table !== 'payments' && table !== 'cashbook_entries' && table !== 'checks') return route.fulfill({ status: 404, json: {} })
-    const rows = table === 'payments' ? paymentRows : table === 'cashbook_entries' ? cashbookRows : checksRows
+    if (table !== 'payments' && table !== 'cashbook_entries' && table !== 'checks' && table !== 'notes') return route.fulfill({ status: 404, json: {} })
+    const rows = table === 'payments' ? paymentRows : table === 'cashbook_entries' ? cashbookRows : table === 'checks' ? checksRows : notesRows
 
     const conditions = filters(url)
     if (method === 'GET') {
@@ -92,6 +93,7 @@ export async function mockSupabase(context: BrowserContext, options: {
         ...request.postDataJSON() as Record<string, unknown>,
         id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
         revision: 1, created_at: now, created_by: userId, updated_at: now,
+        ...(table === 'notes' ? { author_email: session().user.email } : {}),
       }
       rows.unshift(row)
       return route.fulfill({ status: 201, json: table === 'payments' ? row : [row] })

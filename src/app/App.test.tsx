@@ -65,8 +65,9 @@ describe('Türkçe ödeme çalışma alanı', () => {
     await user.click(screen.getByRole('button', { name: 'Menüyü aç' }))
     expect(screen.getByRole('button', { name: 'Menüyü kapat' })).toHaveAttribute('aria-expanded', 'true')
 
-    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar'])
-    for (const name of ['Tahsilatlar', 'Departmanlar', 'Belgeler', 'Ayarlar']) {
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar', 'Notlar'])
+    expect(menu.queryByRole('button', { name: 'Departmanlar' })).not.toBeInTheDocument()
+    for (const name of ['Tahsilatlar', 'Belgeler', 'Ayarlar']) {
       const item = menu.getByRole('button', { name })
       expect(item).toBeDisabled()
       await user.click(item)
@@ -99,6 +100,15 @@ describe('Türkçe ödeme çalışma alanı', () => {
     expect(screen.getByRole('heading', { name: 'Çek Yönetimi', level: 1 })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Çek Yönetimi' })).toHaveClass('nav-link-active')
     expect(screen.getByText('Çek veri bağlantısı yapılandırılmadı.')).toBeVisible()
+  })
+
+  it('Notlar panosunu bağlantı olmadan kayıt işlemleri kapalı açar', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(screen.getByRole('link', { name: 'Notlar' }))
+    expect(screen.getByRole('heading', { name: 'Notlar', level: 1 })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Not ekle' })).toBeDisabled()
+    expect(screen.getByText('Notlar için veri bağlantısı yapılandırılmadı.')).toBeVisible()
   })
 
   it('Firmalar dizinini boş ve kayıt altyapısı olmadan açar', () => {

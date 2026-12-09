@@ -678,6 +678,18 @@ td { padding: 0; }
 .calendar-detail-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; text-align: right; }
 .calendar-detail-amount span { color: #65746d; }
 .calendar-payment-link { grid-column: 1 / -1; width: fit-content; }
+.notes-header-actions, .notes-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.notes-organization { max-width: 340px; margin-bottom: 20px; }
+.notes-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; gap: 18px; padding: 0; margin: 20px 0 0; list-style: none; }
+.notes-board > li { min-width: 0; }
+.note-card { padding: 20px; border: 1px solid #e3dcc1; border-top: 4px solid #cfb85f; border-radius: 10px; background: #fffdf4; box-shadow: 0 3px 10px #183c3408; overflow-wrap: anywhere; }
+.note-card h2 { white-space: pre-wrap; }
+.note-body { margin-block: 14px 20px; white-space: pre-wrap; line-height: 1.75; font-size: 13px; }
+.note-card footer { border-top: 1px solid #e8e1c9; padding-top: 12px; color: #65746d; font-size: 11px; line-height: 1.8; }
+.notes-card-actions { margin-top: 12px; }
+.note-editor { padding: 24px; }
+.note-editor form { display: grid; gap: 16px; margin-top: 20px; }
+.note-editor textarea { resize: vertical; }
 @media (max-width: 560px) {
   .calendar-card { padding: 12px; }
   .calendar-grid { border-spacing: 2px; }

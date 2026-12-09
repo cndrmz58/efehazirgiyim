@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test'
+import { mockSupabase, signIn } from './supabase-mock'
+
+test('Notlar menüsü kalıcı kart oluşturur, düzenler ve onayla siler', async ({ context, page, isMobile }) => {
+  await mockSupabase(context)
+  await signIn(page)
+  if (isMobile) await page.getByRole('button', { name: 'Menüyü aç' }).click()
+  const menu = page.getByRole('navigation', { name: 'Ana menü' })
+  await expect(menu.getByText('Departmanlar', { exact: true })).toHaveCount(0)
+  await menu.getByRole('link', { name: 'Notlar', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Henüz not yok' })).toBeVisible()
+  await page.getByRole('button', { name: 'Not ekle' }).click()
+  const form = page.getByRole('form', { name: 'Not formu' })
+  await expect(form.getByLabel('Başlık')).toBeFocused()
+  await form.getByLabel('Başlık').fill('Toplantı hazırlığı')
+  await form.getByLabel('Açıklama / detaylar').fill('Gündemi hazırlayalım.\nDosyaları kontrol edelim.')
+  await form.getByRole('button', { name: 'Kaydet' }).click()
+  let card = page.getByRole('article', { name: 'Toplantı hazırlığı' })
+  await expect(card).toContainText('ekip@example.com')
+  await page.reload()
+  await expect(card).toContainText('Dosyaları kontrol edelim.')
+  if (isMobile) {
+    await page.setViewportSize({ width: 320, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  }
+  await card.getByRole('button', { name: 'Düzenle: Toplantı hazırlığı' }).click()
+  await form.getByLabel('Başlık').fill('Toplantı detayları')
+  await form.getByRole('button', { name: 'Kaydet' }).click()
+  card = page.getByRole('article', { name: 'Toplantı detayları' })
+  await expect(card).toContainText('Son düzenleme')
+  page.once('dialog', (dialog) => dialog.accept())
+  await card.getByRole('button', { name: 'Sil: Toplantı detayları' }).click()
+  await expect(page.getByRole('heading', { name: 'Henüz not yok' })).toBeVisible()
+  await expect(page.getByText('Not kalıcı olarak silindi.')).toBeVisible()
+})

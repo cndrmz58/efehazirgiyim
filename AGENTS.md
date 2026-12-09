@@ -13,6 +13,13 @@ overview. A UI-only Firmalar directory prototype was explicitly approved on
 2026-11-20; it has no persistence or backend and must not show sample companies.
 The former browser-local test mode was removed at the owner's request.
 
+The owner also approved a Supabase-backed **Notlar** card board replacing the
+disabled Departments menu item. Active organization members read and create;
+only the author edits or permanently deletes their notes. Cards show the
+server-assigned creator email, as explicitly approved, not an account name.
+There are no Kanban status columns or financial integrations. Deployment
+requires the notes migration; see `database.md`.
+
 The owner also approved Supabase-backed manual TL Kasa Defteri entries.
 Active organization members read; only the separately assigned accounting
 account writes (not implicitly admins or payment managers). It has audited
@@ -235,7 +242,7 @@ The initial product scope is a roadmap, not a single implementation task:
 
 The **current narrower delivery** remains the Supabase-backed manual payment
 table described in the README, with the explicitly approved UI-only Firmalar
-directory prototype, plus the approved manual cashbook described above.
+directory prototype, plus the approved manual cashbook and shared notes described above.
 Firm persistence, search, editing, or use in payment
 workflows remains deferred until the user approves its data contract and
 backend. Wait for explicit user approval before further application

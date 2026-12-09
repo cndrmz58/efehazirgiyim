@@ -52,6 +52,39 @@ already-applied migration. SQL regression tests live in
   members read; the trusted accounting account creates and edits; organization
   admins delete. Migration and operator activation must precede deployment.
 
+## Approved shared notes (`public.notes`)
+
+The owner approved an organization-scoped, column-free card board at `/notes`
+in place of the disabled Departments navigation item. This does not remove
+department tables or permissions. All active organization members can read
+notes in their organization and create their own; only the original author,
+while still an active member, can update or permanently delete a note.
+Organization admins have no implicit permission to change another author's
+note. Notes are not financial records; deletion is explicitly permanent,
+confirmed in the UI, and does not create an audit-history feature.
+
+Each note has a required trimmed title (1–200 characters), required trimmed
+description (1–10,000 characters), organization, server-assigned author,
+author email, creation/update timestamps, and positive revision. The owner
+explicitly approved displaying the creator's email instead of an unavailable
+account name. The email is a server-stamped snapshot from `auth.users` at
+creation, not browser input or a public user directory. It is visible only to
+authorized readers of that note. Identity, organization, author email and
+creation time are immutable; updates increment revision and stamp update time.
+Revision-checked updates/deletes report conflicts and preserve open form input.
+Client caches clear on logout/account change, and incomplete or invalid reads
+must not display partial lists. Organizations are selected explicitly when
+multiple memberships exist; notes do not combine companies.
+
+Apply `20261209140000_shared_notes.sql` through the reviewed migration process
+before deploying the frontend. No seed data, additional roles, environment
+variables, external service, or author-name operator assignment is needed.
+Verify member read/create, owner-only update/delete (including denial for
+admins), immutable metadata, cross-organization and inactive-member denial,
+anonymous denial, and stale-revision handling using `supabase/tests/notes.sql`
+in a disposable database. Never run regression fixtures in production.
+Hosted migration and real-account verification remain pending.
+
 ## Approved manual cashbook (`public.cashbook_entries`)
 
 The cashbook is independent of payments. Each record belongs to one organization

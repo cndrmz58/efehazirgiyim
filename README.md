@@ -145,8 +145,23 @@ need review. See [database.md](./database.md#approved-cheque-register-publicchec
    No additional key or backend service is needed. Verify accounting-account
    CRUD and another active member's read-only access in the deployed app.
 
-**Ödemeler**, **Genel Bakış**, **Takvim**, the UI-only **Firmalar** directory, and
-**Kasa Defteri**, and **Çek Yönetimi** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
+The **Notlar** (`/notes`) replaces the disabled Departments navigation item with
+a column-free card board. Active members can read their company's notes and
+create notes with a title and description. Only the original author can edit
+or permanently delete a note, including when another reader is an admin.
+Cards show the author's server-stamped email at creation (explicitly approved
+instead of account names), timestamps, and full note text. Deletion requires
+confirmation. Notes are not financial records and have no financial side effects.
+Select a company before using the board when multiple memberships exist.
+Concurrent changes are revision-checked; conflicts keep the open draft.
+Use **Yenile** to load other users' changes. No sample notes are inserted.
+Apply [20261209140000_shared_notes.sql](./supabase/migrations/20261209140000_shared_notes.sql)
+before deploying; hosted setup is not yet verified. See
+[database.md](./database.md#approved-shared-notes-publicnotes).
+Department database structures and existing access rules are not removed.
+
+**Ödemeler**, **Genel Bakış**, **Takvim**, the UI-only **Firmalar** directory,
+**Kasa Defteri**, **Çek Yönetimi**, and **Notlar** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
 visible but disabled.
 
 ### Using the payment table
