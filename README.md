@@ -46,15 +46,21 @@ On smaller screens, the payment table uses compact rows and horizontal scrolling
 to reach all fields and the edit/delete actions.
 Rows marked **Ödenmedi** or **Kısmen Ödendi** also have a subtle red background.
 
-The **Takvim** (`/calendar`) shows the current month and allows moving between
-months. Days with payments whose manually selected status is **Ödenmedi** or
+The **Takvim** (`/calendar`) opens on the current local month, highlights today,
+and allows moving between months. Days with payments whose manually selected status is **Ödenmedi** or
 **Kısmen Ödendi** are highlighted by their entered due date, with brief
 previews and a count for crowded days; records without a
 due date cannot appear on the calendar. Selecting a day opens its payment
 details and remaining amounts in their original currencies. Each record links
 to its highlighted row in the payment table, including non-TL records. The
-calendar uses the same authorized payment data and refresh/error behavior as
-the table; it does not calculate settlements or change payment status.
+calendar also displays all given and received cheques on their due dates,
+including completed and cancelled records, with direction, counterparty,
+status and TL amount. Cheques and payments remain separate records; a cheque
+is not matched to a payment automatically. Cheques use their existing
+organization membership permissions, independently of payment access.
+If cheque data cannot be loaded, the calendar explicitly warns that only
+payments are shown. Refresh reloads both sources. The calendar does not
+calculate settlements or change payment or cheque status.
 
 The **Kasa Defteri** (`/cashbook`) is connected to Supabase through the existing
 authenticated client, with Tarih, Açıklama, İşlem Türü, Borç (Giren), and Alacak

@@ -30,6 +30,7 @@ test('takvim vadeleri gösterir, ay değiştirir ve doğru ödeme satırına yö
     const label = (date: Date) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
     return { currentInput: input(current), nextInput: input(next), currentLabel: label(current), nextLabel: label(next) }
   })
+
   await addPayment(page, 'Açık TL', 'TRY', dates.currentInput)
   await addPayment(page, 'Kısmi EUR', 'EUR', dates.currentInput, 'partial')
   await addPayment(page, 'Ödenmiş', 'TRY', dates.currentInput, 'paid')
@@ -38,6 +39,10 @@ test('takvim vadeleri gösterir, ay değiştirir ve doğru ödeme satırına yö
   if (isMobile) await page.getByRole('button', { name: 'Menüyü aç' }).click()
   await page.getByRole('link', { name: 'Takvim', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Takvim', level: 1 })).toBeVisible()
+  const today = await page.evaluate(() => new Date().getDate())
+  const todayMarker = page.locator('.calendar-grid [aria-current="date"]')
+  await expect(todayMarker).toContainText('Bugün')
+  await expect(todayMarker.locator('.calendar-day-number')).toHaveText(String(today))
   const day = page.getByRole('button', { name: `${dates.currentLabel}: 2 açık ödeme` })
   await expect(day).toBeVisible()
   await expect(day.getByText('Açık TL')).toBeVisible()
@@ -77,4 +82,39 @@ test('takvim vadeleri gösterir, ay değiştirir ve doğru ödeme satırına yö
   await expect(row).toBeVisible()
   await expect(row).toHaveClass(/payment-row-target/)
   await expect(row).toBeFocused()
+})
+
+test('çekler ve ödemeler aynı vade gününde ayrı kayıtlar olarak görünür', async ({ context, page, isMobile }) => {
+  await mockSupabase(context, { checksRole: 'accountant' })
+  await signIn(page)
+  const date = await page.evaluate(() => {
+    const today = new Date()
+    const due = new Date(today.getFullYear(), today.getMonth(), 15)
+    return {
+      input: `${String(due.getDate()).padStart(2, '0')}.${String(due.getMonth() + 1).padStart(2, '0')}.${due.getFullYear()}`,
+      label: new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(due),
+    }
+  })
+  await addPayment(page, 'Tedarikçi ödemesi', 'TRY', date.input)
+  if (isMobile) await page.getByRole('button', { name: 'Menüyü aç' }).click()
+  await page.getByRole('link', { name: 'Çek Yönetimi', exact: true }).click()
+  await page.getByRole('button', { name: 'Çek ekle' }).click()
+  const form = page.getByRole('form', { name: 'Çek kayıt formu' })
+  await form.getByLabel('Firma / kişi').fill('Tedarikçi')
+  await form.getByLabel('Çek numarası').fill('CHK-100')
+  await form.getByLabel(/Tutar/).fill('100')
+  await form.locator('#check-checkDate').fill(date.input)
+  await form.locator('#check-dueOn').fill(date.input)
+  await form.getByRole('button', { name: 'Çek kaydını ekle' }).click()
+  await expect(page.getByText('Çek kaydı kaydedildi.')).toBeVisible()
+  if (isMobile) await page.getByRole('button', { name: 'Menüyü aç' }).click()
+  await page.getByRole('link', { name: 'Takvim', exact: true }).click()
+  await page.getByRole('button', { name: `${date.label}: 1 açık ödeme, 1 çek` }).click()
+  const dialog = page.getByRole('dialog', { name: date.label })
+  await expect(dialog.getByText('Tedarikçi ödemesi')).toBeVisible()
+  await expect(dialog.getByText('Verilen çek · Tedarikçi')).toBeVisible()
+  await expect(dialog.getByText(/CHK-100/)).toBeVisible()
+  await dialog.getByRole('link', { name: 'Çek yönetimine git' }).click()
+  await expect(page).toHaveURL('/checks')
+  await expect(page.getByRole('row').filter({ hasText: 'CHK-100' })).toBeVisible()
 })

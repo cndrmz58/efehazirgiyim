@@ -655,10 +655,16 @@ td { padding: 0; }
 .calendar-grid td { height: 112px; vertical-align: top; border: 1px solid #e8eeea; border-radius: 7px; background: #fafcfb; }
 .calendar-grid .calendar-outside { border-color: transparent; background: transparent; }
 .calendar-grid .calendar-day-has-payments { border-color: #eab9b2; background: #fff1ef; }
+.calendar-grid .calendar-day-has-checks { border-color: #b6d2e5; background: #eef7fc; }
+.calendar-grid .calendar-day-today { box-shadow: inset 0 0 0 2px #246b49; }
 .calendar-empty-day, .calendar-day-button { display: block; width: 100%; height: 100%; padding: 9px; text-align: left; font-size: 12px; font-weight: 650; color: #465f52; }
+.calendar-today-label { display: block; width: fit-content; margin-top: 3px; padding: 2px 3px; border-radius: 4px; background: #246b49; color: white; font-size: 9px; line-height: 1.2; }
 .calendar-day-button { border: 0; border-radius: 6px; background: transparent; color: #8c2c22; }
 .calendar-day-button:hover { background: #ffe2dd; }
+.calendar-day-has-checks .calendar-day-button { color: #24536c; }
+.calendar-day-has-checks .calendar-day-button:hover { background: #dceffa; }
 .calendar-count { display: block; width: fit-content; margin-top: 10px; padding: 4px 7px; border-radius: 5px; background: #a33b2d; color: white; font-size: 10px; white-space: nowrap; }
+.calendar-day-has-checks .calendar-count { background: #28617f; }
 .calendar-previews { display: grid; gap: 3px; margin-top: 6px; min-width: 0; }
 .calendar-preview { display: flex; justify-content: space-between; gap: 4px; min-width: 0; font-size: 10px; font-weight: 500; }
 .calendar-preview-name { flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
