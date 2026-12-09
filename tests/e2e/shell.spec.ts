@@ -127,7 +127,7 @@ test('üretim çıktısında tablo ve gezinme ekran boyutuna uyum sağlar', asyn
     await expect(menu).toBeVisible()
   }
 
-  await expect(menu.getByRole('link')).toHaveText(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar'])
+  await expect(menu.getByRole('link')).toHaveText(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar', 'Notlar'])
   const settings = menu.getByRole('button', { name: 'Ayarlar' })
   await expect(settings).toBeVisible()
   await expect(settings).toBeDisabled()
@@ -145,7 +145,7 @@ test('üretim çıktısında tablo ve gezinme ekran boyutuna uyum sağlar', asyn
   if (isMobile) await page.getByRole('button', { name: 'Menüyü aç' }).click()
   await menu.getByRole('link', { name: 'Firmalar' }).focus()
   await page.keyboard.press('Tab')
-  await expect(menu.locator(':focus')).toHaveCount(0)
+  await expect(menu.getByRole('link', { name: 'Notlar' })).toBeFocused()
   await menu.getByRole('link', { name: 'Ödemeler' }).click()
   await expect(page).toHaveURL('/payments')
   const pageFits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)

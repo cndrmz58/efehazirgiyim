@@ -261,7 +261,20 @@ td { padding: 0; }
 .distribution-share { text-align: right; color: #65746d; font-variant-numeric: tabular-nums; }
 .firm-add-button { flex-shrink: 0; }
 .firm-directory { overflow: hidden; }
-.firm-directory th { width: 25%; }
+.firm-header-actions, .firm-row-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.firm-directory table { min-width: 760px; }
+.firm-directory td { padding: 12px 20px; font-size: 12px; overflow-wrap: anywhere; max-width: 260px; }
+.firm-directory td:first-child { padding-left: 24px; }
+.firm-row-actions { flex-wrap: nowrap; }
+.firm-search { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.firm-search .search-field { flex: 1; min-width: min(100%, 240px); }
+.firm-organization { max-width: 340px; margin-bottom: 20px; }
+.firm-editor, .firm-detail { padding: 24px; }
+.firm-editor form { margin-top: 20px; }
+.firm-editor textarea { resize: vertical; }
+.firm-detail dl { display: grid; gap: 16px; margin-block: 20px; font-size: 13px; overflow-wrap: anywhere; }
+.firm-detail dt { color: #65746d; font-size: 11px; }
+.firm-detail dd { margin: 4px 0 0; white-space: pre-wrap; }
 .firm-empty-state { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
 .firm-empty-icon { width: 54px; height: 54px; display: grid; place-items: center; margin-bottom: 16px; border: 1px solid #dfe8e1; border-radius: 10px; background: #f0f5f1; color: #557462; }
 .firm-empty-state h3 { color: #354c3e; font-size: 14px; font-weight: 650; }

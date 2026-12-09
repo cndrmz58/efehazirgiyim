@@ -52,6 +52,50 @@ already-applied migration. SQL regression tests live in
   members read; the trusted accounting account creates and edits; organization
   admins delete. Migration and operator activation must precede deployment.
 
+## Approved firm directory (`public.firms`)
+
+The owner approved replacing the UI-only Firmalar prototype with an
+organization-scoped, persistent contact directory at `/firms`, with search,
+create, edit and permanent admin-only deletion. This does not link, create,
+modify or delete payment, cheque, cashbook or note records. No sample companies
+are inserted and no financial balances or integrations are added.
+
+Contract: required trimmed `name` (1–200 characters); optional trimmed
+`contact_person` (200), `phone` (50), `email` (254, basic email format when
+nonempty), `address` (2,000), `tax_office` (200), `tax_number` (50), and `notes`
+(2,000). Optional fields are non-null strings defaulting to empty; tax numbers
+and telephone numbers are text, retaining leading zeros. There is no assumed
+country-specific tax checksum or global uniqueness of company names/numbers.
+The browser also validates these fields; PostgreSQL enforces trusted limits
+and nonblank names. Records include UUID `id`, `organization_id`, server-owned
+`created_by`, `updated_by`, `created_at`, `updated_at` and positive `revision`.
+Identity, organization and creation metadata are immutable; updates increment
+revision. Updates/deletes match the last-seen revision; conflicts preserve
+the open editor. Directory deletion is explicitly permanent with confirmation,
+not financial-history deletion, and does not add an audit feature.
+
+All active organization members read. Active admins and the separately assigned
+`organization_memberships.firms_role = 'accountant'` insert/update. Only active
+admins delete. Payment/check/cashbook roles do not implicitly grant directory
+write access. The firms role is assigned only by a database owner, with at most
+one active directory accountant per organization. The companion operator
+resolves the already-designated confirmed accounting account and its single
+active membership, refuses ambiguity or replacement of another accountant,
+and creates no users/memberships or business records.
+
+Apply `20261209142000_firm_directory.sql` in version order, then
+`supabase/operators/enable_firms.sql` as database owner before deploying.
+Record migration history when using SQL Editor, following the manual procedure
+below; do not rerun an already-applied migration. Verify target, backups,
+account and organization first. Hosted migration/activation remain unverified.
+Run `supabase/tests/firms.sql` only in a disposable database to check constraints,
+metadata, revisions, member/accountant/admin permissions, cross-organization,
+inactive and anonymous denial, and protection against membership-role escalation.
+No new environment variables, public signup, external service, or client-side
+account configuration are required. The UI requires an explicit company
+selection for multiple memberships, fails closed on incomplete/invalid reads,
+and clears company/account-scoped state on logout/account change.
+
 ## Approved shared notes (`public.notes`)
 
 The owner approved an organization-scoped, column-free card board at `/notes`

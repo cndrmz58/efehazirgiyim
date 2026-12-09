@@ -131,7 +131,7 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
             <Route path="/payments" element={<PaymentsPage key={new URLSearchParams(search).get('payment') ?? 'payments'} />} />
             <Route path="/overview" element={<OverviewPage />} />
             <Route path="/calendar" element={<CalendarPage client={authConfig ? getLoginClient(authConfig) : null} />} />
-            <Route path="/firms" element={<FirmsPage />} />
+            <Route path="/firms" element={<FirmsPage client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/cashbook" element={<CashbookWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/checks" element={<ChecksWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/notes" element={<NotesPage client={authConfig ? getLoginClient(authConfig) : null} />} />

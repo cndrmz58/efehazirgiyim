@@ -28,11 +28,13 @@ const matches = (row: Row, conditions: readonly (readonly [string, string])[]) =
 export async function mockSupabase(context: BrowserContext, options: {
   cashbookRole?: 'accountant' | null
   checksRole?: 'accountant' | null
+  firmsRole?: 'accountant' | null
 } = {}) {
   const paymentRows: Row[] = []
   const cashbookRows: Row[] = []
   const checksRows: Row[] = []
   const notesRows: Row[] = []
+  const firmsRows: Row[] = []
   let sequence = 0
 
   await context.route('**/auth/v1/**', async (route: Route) => {
@@ -59,6 +61,7 @@ export async function mockSupabase(context: BrowserContext, options: {
         payment_role: null,
         cashbook_role: options.cashbookRole ?? null,
         checks_role: options.checksRole ?? null,
+        firms_role: options.firmsRole ?? null,
       }] })
     }
     if (method === 'GET' && table === 'payment_creator_labels') {
@@ -75,8 +78,9 @@ export async function mockSupabase(context: BrowserContext, options: {
         'content-range': '*/0',
       } })
     }
-    if (table !== 'payments' && table !== 'cashbook_entries' && table !== 'checks' && table !== 'notes') return route.fulfill({ status: 404, json: {} })
-    const rows = table === 'payments' ? paymentRows : table === 'cashbook_entries' ? cashbookRows : table === 'checks' ? checksRows : notesRows
+    const tables: Record<string, Row[]> = { payments: paymentRows, cashbook_entries: cashbookRows, checks: checksRows, notes: notesRows, firms: firmsRows }
+    const rows = table ? tables[table] : undefined
+    if (!rows) return route.fulfill({ status: 404, json: {} })
 
     const conditions = filters(url)
     if (method === 'GET') {
@@ -94,6 +98,7 @@ export async function mockSupabase(context: BrowserContext, options: {
         id: `00000000-0000-4000-8000-${String(sequence).padStart(12, '0')}`,
         revision: 1, created_at: now, created_by: userId, updated_at: now,
         ...(table === 'notes' ? { author_email: session().user.email } : {}),
+        ...(table === 'firms' ? { updated_by: userId } : {}),
       }
       rows.unshift(row)
       return route.fulfill({ status: 201, json: table === 'payments' ? row : [row] })

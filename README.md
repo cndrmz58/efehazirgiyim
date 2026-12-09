@@ -36,10 +36,8 @@ Excel-like payment table rather than automated financial operations:
 The interface supports creating, editing, and deleting payments, searchable
 and combined type/status/currency/year/month filters (year and month use the
 due date), a payment table, and a data-driven General
-Overview (`/overview`). The **Firmalar** (`/firms`) directory is an explicitly
-approved UI-only prototype: it contains no sample companies, does not persist
-firm data, and keeps adding firms unavailable until its backend is approved and
-implemented. TL is the default currency
+Overview (`/overview`). The **Firmalar** (`/firms`) directory is a separate,
+Supabase-backed company contact directory (see below). TL is the default currency
 for both new records and the initial table filter. New or edited records become
 visible by resetting other filters and selecting that record's currency.
 On smaller screens, the payment table uses compact rows and horizontal scrolling
@@ -112,8 +110,8 @@ accounting account can create and edit; organization admins can delete. Admins
 without the accounting assignment otherwise have read-only access. Every
 mutation is audited, with revision checks on edits and deletes. Status changes
 are manual and never create or change payment, collection, or cashbook records.
-Counterparties are free text until a persistent Firmalar data contract is
-approved. Apply the cheque register migration, then the TL-only constraint
+Cheque counterparties remain free text; linking them to the firm directory is
+not approved in this delivery. Apply the cheque register migration, then the TL-only constraint
 migration, and run
 [enable_checks.sql](./supabase/operators/enable_checks.sql) as database owner
 before deploying; the TL-only migration stops if existing non-TL cheque rows
@@ -145,6 +143,29 @@ need review. See [database.md](./database.md#approved-cheque-register-publicchec
    No additional key or backend service is needed. Verify accounting-account
    CRUD and another active member's read-only access in the deployed app.
 
+### Firm directory activation
+
+The **Firmalar** (`/firms`) stores required company name/trade name and optional
+contact person, phone, email, address, tax office, tax number and notes.
+Search covers these fields; **Detaylar** shows the full record. Tax and phone
+numbers remain text, preserving leading zeros. There are no sample companies,
+balances, or links to payments/cheques/cashbook. Company names are not assumed
+unique. All active organization members read. Active admins and the separately
+assigned directory accounting account add/edit; only admins permanently delete,
+after confirmation. Edits/deletes use revisions and conflicts preserve drafts.
+Select the organization explicitly when multiple memberships exist. **Yenile**
+loads other users' changes; invalid or incomplete reads never show a partial list.
+
+Before deploying, back up and verify the target, apply
+[20261209142000_firm_directory.sql](./supabase/migrations/20261209142000_firm_directory.sql)
+in migration order, then run [enable_firms.sql](./supabase/operators/enable_firms.sql)
+as database owner. The operator assigns only directory permissions to the
+already-designated confirmed accounting account and refuses missing or
+ambiguous membership or another accountant assignment. No users or records
+are created. Follow [database.md](./database.md#approved-firm-directory-publicfirms)
+for the contract and SQL Editor migration-history procedure. Hosted setup,
+role activation and real-account flows are not yet verified.
+
 The **Notlar** (`/notes`) replaces the disabled Departments navigation item with
 a column-free card board. Active members can read their company's notes and
 create notes with a title and description. Only the original author can edit
@@ -160,7 +181,7 @@ before deploying; hosted setup is not yet verified. See
 [database.md](./database.md#approved-shared-notes-publicnotes).
 Department database structures and existing access rules are not removed.
 
-**Ödemeler**, **Genel Bakış**, **Takvim**, the UI-only **Firmalar** directory,
+**Ödemeler**, **Genel Bakış**, **Takvim**, **Firmalar**,
 **Kasa Defteri**, **Çek Yönetimi**, and **Notlar** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
 visible but disabled.
 

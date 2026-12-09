@@ -9,8 +9,11 @@ collections as its product focus.
 The current frontend uses React, TypeScript, Vite, and Tailwind CSS, with
 Vercel hosting configuration and GitHub Actions CI. The approved delivery is
 a manual payment table, stored in Supabase behind login, with a per-currency
-overview. A UI-only Firmalar directory prototype was explicitly approved on
-2026-11-20; it has no persistence or backend and must not show sample companies.
+overview. The owner approved upgrading the Firmalar prototype to a Supabase-backed
+organization contact directory: active members read; separately assigned
+directory accounting and admin accounts add/edit; only admins permanently
+delete. Its migration and operator activation must precede deployment; see
+`database.md`. No sample companies or payment/cheque/cashbook links are allowed.
 The former browser-local test mode was removed at the owner's request.
 
 The owner also approved a Supabase-backed **Notlar** card board replacing the
@@ -241,11 +244,10 @@ The initial product scope is a roadmap, not a single implementation task:
 8. Document management.
 
 The **current narrower delivery** remains the Supabase-backed manual payment
-table described in the README, with the explicitly approved UI-only Firmalar
-directory prototype, plus the approved manual cashbook and shared notes described above.
-Firm persistence, search, editing, or use in payment
-workflows remains deferred until the user approves its data contract and
-backend. Wait for explicit user approval before further application
+table described in the README, with the explicitly approved persistent Firmalar
+contact directory, plus the approved manual cashbook and shared notes described above.
+Using firms in payment or cheque workflows remains deferred.
+Wait for explicit user approval before further application
 development or expanding the approved milestone. A roadmap entry alone is not
 authorization.
 

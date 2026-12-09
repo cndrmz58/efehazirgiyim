@@ -111,14 +111,14 @@ describe('Türkçe ödeme çalışma alanı', () => {
     expect(screen.getByText('Notlar için veri bağlantısı yapılandırılmadı.')).toBeVisible()
   })
 
-  it('Firmalar dizinini boş ve kayıt altyapısı olmadan açar', () => {
+  it('Firmalar dizinini bağlantı olmadan kayıt işlemleri kapalı açar', () => {
     renderApp('/firms')
 
     expect(screen.getByRole('heading', { name: 'Firmalar', level: 1 })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Firmalar' })).toHaveClass('nav-link-active')
-    expect(screen.getByRole('heading', { name: 'Henüz firma kaydı yok' })).toBeVisible()
+    expect(screen.queryByRole('table', { name: 'Firma listesi' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Firma ekle' })).toBeDisabled()
-    expect(screen.getByText(/backend bağlantısı tamamlandığında açılacak/)).toBeVisible()
+    expect(screen.getByText('Firmalar için veri bağlantısı yapılandırılmadı.')).toBeVisible()
   })
 
   it('Kasa Defterini bağlantı olmadan kayıt işlemleri kapalı açar', () => {
