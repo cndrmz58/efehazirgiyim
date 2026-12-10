@@ -163,9 +163,9 @@ export function FirmsPage({ client }: { client: SupabaseClient | null }) {
         <header className="table-card-heading"><h2 id="firm-list-heading">{text.list}</h2><span className="record-count">{visible.length}{query.trim() ? ` / ${firms.length}` : ''} {text.records}</span></header>
         <div className="table-scroll" role="region" aria-label={text.tableRegion} tabIndex={0}>
           <table aria-label={text.list}>
-            <thead><tr><th>{text.name}</th><th>{text.contactPerson}</th><th>{text.email}</th><th>{text.phone}</th><th>{text.actions}</th></tr></thead>
+            <thead><tr><th>{text.name}</th><th>{text.contactPerson}</th><th>{text.email}</th><th>{text.phone}</th><th>{text.notes}</th><th>{text.actions}</th></tr></thead>
             <tbody>{visible.map((firm) => <tr key={firm.id}>
-              <td><strong>{firm.name}</strong></td><td>{firm.contactPerson || '—'}</td><td>{firm.email || '—'}</td><td>{firm.phone || '—'}</td>
+              <td><strong>{firm.name}</strong></td><td>{firm.contactPerson || '—'}</td><td>{firm.email || '—'}</td><td>{firm.phone || '—'}</td><td>{firm.notes || '—'}</td>
               <td><div className="firm-row-actions">
                 <button className="button-text" type="button" aria-label={`${text.details}: ${firm.name}`} onClick={() => setDetailId(firm.id)}>{text.details}</button>
                 {organization.canEdit && <button className="cashbook-row-action" type="button" disabled={busy || editor !== null} aria-label={`${text.edit}: ${firm.name}`} onClick={() => {
@@ -174,7 +174,7 @@ export function FirmsPage({ client }: { client: SupabaseClient | null }) {
                 {organization.canDelete && <button className="cashbook-row-action cashbook-row-delete" type="button" disabled={busy || editor !== null} aria-label={`${text.remove}: ${firm.name}`} onClick={() => { void remove(firm) }}><Trash2 size={16} aria-hidden="true" /></button>}
               </div></td>
             </tr>)}
-            {visible.length === 0 && <tr><td colSpan={5}><div className="firm-empty-state">
+            {visible.length === 0 && <tr><td colSpan={6}><div className="firm-empty-state">
               <span className="firm-empty-icon"><Building2 size={24} aria-hidden="true" /></span>
               <h3>{query.trim() ? text.noResults : text.emptyTitle}</h3>
               <p>{query.trim() ? text.clearSearch : text.emptyDescription}</p>

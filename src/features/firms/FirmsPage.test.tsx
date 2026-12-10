@@ -83,6 +83,8 @@ describe('Kalıcı firma rehberi', () => {
     const user = userEvent.setup()
     setup()
     await screen.findByText('Işık Tekstil')
+    expect(screen.getByRole('columnheader', { name: 'Açıklama / notlar' })).toBeVisible()
+    expect(screen.getByRole('cell', { name: 'Firma açıklaması' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Firma ekle' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Düzenle:/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Sil:/ })).not.toBeInTheDocument()
