@@ -2,6 +2,7 @@ import { Pencil, Plus, RefreshCw, Search, SlidersHorizontal, Table2, Trash2 } fr
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { EditorDialog } from '../../components/EditorDialog'
+import { PrintMenu } from '../../components/PrintMenu'
 import { currencies, defaultCurrency } from '../../lib/currencies'
 import { tr } from '../../locales/tr'
 import { PaymentForm } from './PaymentForm'
@@ -104,11 +105,14 @@ export function PaymentsPage() {
           <h1>{labels.title}</h1>
           <p className="page-description">{labels.description}</p>
         </div>
-        <div>
-          <button type="button" className="button-primary" disabled={!ready || !store.canEdit} aria-describedby="entry-unavailable" onClick={() => setEditor('new')}>
-            <Plus size={18} aria-hidden="true" /> Ödeme Ekle
-          </button>
-          <p id="entry-unavailable" className="entry-help">{!ready ? 'Kayıtlar yüklendiğinde kullanılabilir' : store.canEdit ? 'Ortak veritabanına kaydedilir' : 'Kayıt ekleme yetkiniz yok'}</p>
+        <div className="payments-heading-actions print-hidden">
+          <div className="payment-add-action">
+            <button type="button" className="button-primary" disabled={!ready || !store.canEdit} aria-describedby="entry-unavailable" onClick={() => setEditor('new')}>
+              <Plus size={18} aria-hidden="true" /> Ödeme Ekle
+            </button>
+            <p id="entry-unavailable" className="entry-help">{!ready ? 'Kayıtlar yüklendiğinde kullanılabilir' : store.canEdit ? 'Ortak veritabanına kaydedilir' : 'Kayıt ekleme yetkiniz yok'}</p>
+          </div>
+          <PrintMenu />
         </div>
       </header>
 

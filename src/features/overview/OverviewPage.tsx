@@ -1,6 +1,7 @@
 import { CalendarClock, CalendarX } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
+import { PrintMenu } from '../../components/PrintMenu'
 import { currencies, defaultCurrency } from '../../lib/currencies'
 import { formatMoney, localIsoDate, summarizeDue, summarizePaidByPeriod, summarizePayments, toMinorUnits, type DueBucket } from '../payments/payment-model'
 import { usePayments } from '../payments/payment-store'
@@ -92,7 +93,10 @@ export function OverviewPage() {
     <>
       <header className="page-heading">
         <div><p className="eyebrow">ÖDEME KAYITLARINA GÖRE</p><h1>Genel Bakış</h1><p className="page-description">Erişiminiz olan şirketlerdeki elle girilmiş ödeme kayıtlarının özeti. Tutarlar Kalan alanından, kayıt sayıları Durum seçiminden hesaplanır; banka bakiyesi değildir.</p></div>
-        <Link className="button-secondary" to="/payments">Ödeme tablosuna git</Link>
+        <div className="overview-heading-actions print-hidden">
+          <Link className="button-secondary" to="/payments">Ödeme tablosuna git</Link>
+          <PrintMenu />
+        </div>
       </header>
       {store.status === 'ready' && (
         <section className="due-grid" aria-label="Vade göstergeleri">

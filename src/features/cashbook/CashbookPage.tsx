@@ -1,19 +1,37 @@
 import { BookOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { EditorDialog } from '../../components/EditorDialog'
+import { PrintMenu } from '../../components/PrintMenu'
 import { tr } from '../../locales/tr'
-import { formatMoney, toMinorUnits } from '../payments/payment-model'
+import { formatMoney, localIsoDate, toMinorUnits } from '../payments/payment-model'
 import { cashbookEntryTypes, summarizeCashbookMonth, type CashbookEntry } from './cashbook-model'
 
-const initialPeriod = { id: '2026-11', label: `${tr.cashbook.months[10]} 2026` }
-const periods = [
-  initialPeriod,
-  { id: '2026-12', label: `${tr.cashbook.months[11]} 2026` },
-  ...tr.cashbook.months.map((month, index) => ({
-    id: `2027-${String(index + 1).padStart(2, '0')}`,
-    label: `${month} 2027`,
-  })),
-]
+type CashbookPeriod = { id: string; label: string }
+
+function cashbookPeriod(id: string): CashbookPeriod {
+  const [yearText, monthText] = id.split('-')
+  const month = Number(monthText) - 1
+  const year = Number(yearText)
+  return {
+    id,
+    label: `${tr.cashbook.months[month] ?? ''} ${year}`,
+  }
+}
+
+function cashbookPeriods(current: CashbookPeriod): CashbookPeriod[] {
+  const firstSupportedMonth = 2026 * 12 + 10
+  const [yearText, monthText] = current.id.split('-')
+  const currentMonth = Number(yearText) * 12 + Number(monthText) - 1
+  const firstMonth = Math.min(firstSupportedMonth, currentMonth)
+  const lastMonth = Math.max(firstSupportedMonth + 13, currentMonth)
+
+  return Array.from({ length: lastMonth - firstMonth + 1 }, (_, index) => {
+    const monthIndex = firstMonth + index
+    const year = Math.floor(monthIndex / 12)
+    const month = String(monthIndex % 12 + 1).padStart(2, '0')
+    return cashbookPeriod(`${year}-${month}`)
+  })
+}
 
 export function CashbookPage({ entries = null, loading = false, canEdit = false, busy = false, editing = false, editor, notice, headerAction, onEditorCancel, onAdd, onEdit, onDelete }: {
   entries?: readonly CashbookEntry[] | null
@@ -30,7 +48,9 @@ export function CashbookPage({ entries = null, loading = false, canEdit = false,
   onDelete?: (id: string) => void
 }) {
   const text = tr.cashbook
-  const [selectedPeriod, setSelectedPeriod] = useState(initialPeriod)
+  const currentPeriod = cashbookPeriod(localIsoDate().slice(0, 7))
+  const [selectedPeriod, setSelectedPeriod] = useState(currentPeriod)
+  const periods = cashbookPeriods(currentPeriod)
   const [query, setQuery] = useState('')
   const [type, setType] = useState('')
   const [direction, setDirection] = useState('')
@@ -67,6 +87,7 @@ export function CashbookPage({ entries = null, loading = false, canEdit = false,
             <Plus size={17} aria-hidden="true" />
             {text.add}
           </button>
+          <PrintMenu />
         </div>
       </header>
       {notice}
@@ -128,7 +149,7 @@ export function CashbookPage({ entries = null, loading = false, canEdit = false,
                 <th scope="col">{text.type}</th>
                 <th scope="col" className="amount-heading">{text.incoming}</th>
                 <th scope="col" className="amount-heading">{text.outgoing}</th>
-                {canEdit && <th scope="col">{text.actions}</th>}
+                {canEdit && <th scope="col" className="cashbook-actions-column">{text.actions}</th>}
               </tr>
             </thead>
             <tbody>
@@ -139,7 +160,7 @@ export function CashbookPage({ entries = null, loading = false, canEdit = false,
                   <td>{entry.type}</td>
                   <td className="amount-cell cashbook-incoming-amount">{formatMoney(toMinorUnits(entry.incoming), 'TRY')}</td>
                   <td className="amount-cell">{formatMoney(toMinorUnits(entry.outgoing), 'TRY')}</td>
-                  {canEdit && <td><div className="cashbook-row-actions">
+                  {canEdit && <td className="cashbook-actions-column"><div className="cashbook-row-actions">
                     <button className="cashbook-row-action" type="button" disabled={busy || editing} aria-label={`${text.edit}: ${entry.description}`} title={text.edit} onClick={() => onEdit?.(entry.id, selectedPeriod.id)}><Pencil size={16} aria-hidden="true" /></button>
                     <button className="cashbook-row-action cashbook-row-delete" type="button" disabled={busy || editing} aria-label={`${text.remove}: ${entry.description}`} title={text.remove} onClick={() => onDelete?.(entry.id)}><Trash2 size={16} aria-hidden="true" /></button>
                   </div></td>}

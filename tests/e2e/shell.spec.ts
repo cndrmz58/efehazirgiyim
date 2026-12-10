@@ -49,7 +49,12 @@ test('Kasa Defteri salt okunur olarak masaüstünde ve mobilde açılır', async
   ])
   await expect(page.getByRole('heading', { name: 'Henüz kasa kaydı yok' })).toBeVisible()
   const balanceSummary = page.getByRole('region', { name: 'Seçilen ayın kasa özeti' })
-  await expect(balanceSummary.getByRole('heading', { name: 'Kasım 2026 — Güncel Bakiye' })).toBeVisible()
+  const currentPeriod = await page.evaluate(() => {
+    const date = new Date()
+    const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+    return `${months[date.getMonth()]} ${date.getFullYear()}`
+  })
+  await expect(balanceSummary.getByRole('heading', { name: `${currentPeriod} — Güncel Bakiye` })).toBeVisible()
   await expect(balanceSummary.getByText('0,00 TL')).toHaveCount(3)
   const tableTop = await page.locator('.cashbook').evaluate((element) => element.getBoundingClientRect().top)
   expect(tableTop).toBeLessThanOrEqual(isMobile ? 520 : 330)
@@ -63,8 +68,7 @@ test('Kasa Defteri salt okunur olarak masaüstünde ve mobilde açılır', async
     expect(await cashbookRegion.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
   }
   const monthBar = page.getByRole('navigation', { name: 'Kasa defteri ayları' })
-  await expect(monthBar.getByRole('button')).toHaveCount(14)
-  await expect(monthBar.getByRole('button', { name: 'Kasım 2026' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(monthBar.getByRole('button', { name: currentPeriod })).toHaveAttribute('aria-pressed', 'true')
   expect(await monthBar.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
   await monthBar.getByRole('button', { name: 'Aralık 2027' }).click()
   await expect(page.getByRole('heading', { name: 'Aralık 2027 — Kasa hareketleri' })).toBeVisible()
@@ -78,12 +82,13 @@ test('Kasa Defteri salt okunur olarak masaüstünde ve mobilde açılır', async
   await expect(monthBar.getByRole('button', { name: 'Ocak 2027' })).toBeInViewport()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Kasa Defteri', level: 1 })).toBeVisible()
-  await expect(monthBar.getByRole('button', { name: 'Kasım 2026' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(monthBar.getByRole('button', { name: currentPeriod })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('kasa defteri kaydırılırken masaüstü menüsü sabit ve erişilebilir kalır', async ({ context, page, isMobile }) => {
   test.skip(isMobile, 'Masaüstü yan menüsü için')
   await page.setViewportSize({ width: 1100, height: 600 })
+  await page.clock.install({ time: new Date('2026-11-24T12:00:00') })
   await mockSupabase(context)
   const entries = Array.from({ length: 25 }, (_, index) => ({
     id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,

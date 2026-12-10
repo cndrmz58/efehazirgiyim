@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mockSupabase, signIn } from './supabase-mock'
 
 test('muhasebeci kasa ekler, yeniler, düzenler ve denetim uyarısıyla siler', async ({ context, page }) => {
+  await page.clock.install({ time: new Date('2026-11-24T12:00:00') })
   await mockSupabase(context, { cashbookRole: 'accountant' })
   await signIn(page)
   await page.goto('/cashbook')

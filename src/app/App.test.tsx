@@ -6,7 +6,10 @@ import { App } from './App'
 import type { EnvironmentState } from '../lib/environment'
 
 beforeEach(() => window.localStorage.clear())
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 const authConfig = {
   VITE_SUPABASE_URL: 'https://example.supabase.co',
@@ -138,6 +141,8 @@ describe('Türkçe ödeme çalışma alanı', () => {
   })
 
   it('Kasım 2026 ile Aralık 2027 arasında ay seçimini ve tablo başlığını değiştirir', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-24T12:00:00'))
     const user = userEvent.setup()
     renderApp('/cashbook')
     const months = within(screen.getByRole('navigation', { name: 'Kasa defteri ayları' }))

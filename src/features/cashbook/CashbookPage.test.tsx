@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CashbookPage } from './CashbookPage'
 import type { CashbookEntry } from './cashbook-model'
 
@@ -10,13 +10,27 @@ const entries: CashbookEntry[] = [
   { id: 'gelecek-kasim', date: '2027-11-01', description: 'Gelecek yılın hareketi', type: 'Maaş Ödemesi', incoming: '900.00', outgoing: '0.00' },
 ]
 
+afterEach(() => vi.useRealTimers())
+
 describe('kasa özeti', () => {
+  it('açılışta geçerli ayı seçer', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-10T12:00:00'))
+    render(<CashbookPage entries={entries} />)
+
+    const summary = within(screen.getByRole('region', { name: 'Seçilen ayın kasa özeti' }))
+    const months = within(screen.getByRole('navigation', { name: 'Kasa defteri ayları' }))
+    expect(summary.getByRole('heading', { name: 'Aralık 2026 — Güncel Bakiye' })).toBeVisible()
+    expect(months.getByRole('button', { name: 'Aralık 2026' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('aylar arasında ileri ve geri geçerken başlığı, satırları ve bakiyeyi birlikte günceller', async () => {
     const user = userEvent.setup()
     render(<CashbookPage entries={entries} />)
     const summary = within(screen.getByRole('region', { name: 'Seçilen ayın kasa özeti' }))
     const table = within(screen.getByRole('table', { name: 'Kasa hareketleri' }))
     const months = within(screen.getByRole('navigation', { name: 'Kasa defteri ayları' }))
+    await user.click(months.getByRole('button', { name: 'Kasım 2026' }))
     expect(summary.getByRole('heading', { name: 'Kasım 2026 — Güncel Bakiye' })).toBeVisible()
     expect(summary.getByText('20,07 TL')).toBeVisible()
     expect(summary.getByText('20,07 TL')).toHaveClass('cashbook-balance-positive')
@@ -48,9 +62,11 @@ describe('kasa özeti', () => {
     expect(table.getByText('Kasım hareketi')).toBeVisible()
   })
 
-  it('kayıt değişikliği ve çıkarılmasında eski bakiyeyi tutmaz', () => {
+  it('kayıt değişikliği ve çıkarılmasında eski bakiyeyi tutmaz', async () => {
+    const user = userEvent.setup()
     const { rerender } = render(<CashbookPage entries={entries} />)
     const summary = within(screen.getByRole('region', { name: 'Seçilen ayın kasa özeti' }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Kasa defteri ayları' })).getByRole('button', { name: 'Kasım 2026' }))
     expect(summary.getByText('20,07 TL')).toBeVisible()
 
     rerender(<CashbookPage entries={entries.map((entry) => entry.id === 'kasim' ? { ...entry, outgoing: '100.00' } : entry)} />)
@@ -75,6 +91,7 @@ describe('kasa özeti', () => {
     ]} />)
     const table = within(screen.getByRole('table', { name: 'Kasa hareketleri' }))
     const summary = within(screen.getByRole('region', { name: 'Seçilen ayın kasa özeti' }))
+    await user.click(within(screen.getByRole('navigation', { name: 'Kasa defteri ayları' })).getByRole('button', { name: 'Kasım 2026' }))
 
     await user.type(screen.getByRole('searchbox', { name: 'Açıklama veya işlem türünde ara' }), 'girişi')
     expect(table.getByText('Kasa girişi')).toBeVisible()

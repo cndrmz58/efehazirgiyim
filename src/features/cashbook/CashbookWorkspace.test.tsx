@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CashbookWorkspace } from './CashbookWorkspace'
 
 const userId = '00000000-0000-4000-8000-000000000001'
@@ -57,7 +57,15 @@ function setup(options: { accountant?: boolean; count?: number; write?: 'conflic
   return { requests, releaseLoad }
 }
 
-afterEach(() => vi.restoreAllMocks())
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-24T12:00:00'))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 describe('Supabase kasa bağlantısı', () => {
   it('yükleme sürerken boş tablo yerine açık bir yükleniyor durumu gösterir', async () => {

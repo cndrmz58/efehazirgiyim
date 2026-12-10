@@ -74,6 +74,16 @@ main { max-width: 1660px; margin: auto; padding: 27px 36px 22px; }
 .setup-notice-error { color: #8b2c26; background: #fff3f1; border-color: #efc3bd; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 28px; }
 .payments-page .page-heading { margin-bottom: 20px; }
+.payments-heading-actions, .overview-heading-actions { display: flex; align-items: center; gap: 10px; }
+.payment-add-action { min-width: 0; }
+.print-menu { position: relative; flex-shrink: 0; }
+.print-menu summary { list-style: none; }
+.print-menu summary::-webkit-details-marker { display: none; }
+.print-menu-trigger { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid #dfe7e2; border-radius: 7px; background: white; color: #365447; cursor: pointer; }
+.print-menu-trigger:hover, .print-menu[open] .print-menu-trigger { background: #f2f6f3; border-color: #bcd0c4; }
+.print-menu-popover { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 132px; padding: 4px; border: 1px solid #dfe7e2; border-radius: 7px; background: white; box-shadow: 0 8px 20px #183c341c; }
+.print-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 9px; border: 0; border-radius: 4px; background: transparent; color: #31483b; font-size: 12px; text-align: left; }
+.print-menu-item:hover { background: #f2f6f3; }
 .eyebrow { font-size: 10px; font-weight: 700; color: #6b7d72; letter-spacing: .15em; margin-bottom: 9px; }
 h1 { font-size: clamp(26px, 3vw, 32px); line-height: 1.25; font-weight: 650; letter-spacing: -.025em; }
 .page-description { color: #65746d; font-size: 13px; margin-top: 10px; line-height: 1.7; }
@@ -459,10 +469,14 @@ td { padding: 0; }
   .page-heading { align-items: flex-start; flex-direction: column; margin-bottom: 22px; }
   .payments-page .page-heading { margin-bottom: 16px; }
   .page-heading > div:last-child:has(.button-primary) { width: 100%; }
+  .payments-heading-actions { width: 100%; }
+  .payments-heading-actions .payment-add-action { flex: 1; }
+  .overview-heading-actions { align-self: flex-end; }
   .firm-add-button { width: 100%; }
   .cashbook-add-button.button-primary { width: auto; padding-inline: 12px; }
   .cashbook-header-actions { flex-wrap: wrap; justify-content: flex-end; }
   .cashbook-page .page-heading > .cashbook-header-actions { width: auto; }
+  .cashbook-header-actions { flex-wrap: nowrap; }
   .button-primary { width: 100%; }
   .table-card-heading { padding: 18px 16px; flex-wrap: wrap; }
   .table-filters { padding: 14px 16px; gap: 12px 10px; }
@@ -712,4 +726,30 @@ td { padding: 0; }
   .calendar-count span { display: none; }
   .calendar-preview-amount { display: none; }
   .calendar-dialog { padding: 18px; }
+}
+
+@media print {
+  @page { margin: 12mm; }
+  :root, body { min-width: 0; background: #fff !important; color: #111 !important; }
+  .app-shell { display: block; min-height: 0; }
+  .sidebar, .mobile-header, .workspace-header, .workspace-footer, .skip-link, .menu-backdrop,
+  .setup-notice, .cashbook-month-bar, .print-menu, .print-hidden, .cashbook-header-actions,
+  .table-filters, .cashbook-filters, .paid-trend-filters, .payment-scroll-hint,
+  .payment-col-actions, .payment-compact-actions, .payment-desktop-actions, .row-actions, .cashbook-row-actions,
+  .entry-help, .filter-reset, button { display: none !important; }
+  .workspace, main { width: 100%; max-width: none; margin: 0; padding: 0 !important; }
+  .page-heading { justify-content: flex-start; margin: 0 0 14px !important; }
+  .eyebrow { margin-bottom: 4px; }
+  .page-description { margin-top: 4px; }
+  .table-card, .settings-card { box-shadow: none; }
+  .table-scroll { overflow: visible; }
+  .payments-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; font-size: 8pt; }
+  .payments-table th, .payments-table .payment-row td { padding: 5px 4px; overflow-wrap: anywhere; }
+  .payments-table .payment-row td:first-child { padding-left: 4px; }
+  .cashbook table { width: 100%; min-width: 0; }
+  .cashbook-actions-column { display: none !important; }
+  .due-record-list { max-height: none; overflow: visible; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .trend-columns { break-inside: avoid; }
 }

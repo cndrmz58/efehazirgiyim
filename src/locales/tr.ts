@@ -1,6 +1,10 @@
 export const tr = {
   company: 'EFE HAZIR GİYİM',
   application: 'Finansal Operasyonlar',
+  printMenu: {
+    moreActions: 'Daha fazla işlem',
+    print: 'Yazdır',
+  },
   navigation: {
     overview: 'Genel Bakış',
     payments: 'Ödemeler',

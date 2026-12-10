@@ -66,9 +66,10 @@ authenticated client, with Tarih, Açıklama, İşlem Türü, Borç (Giren), and
 before deploying this frontend; hosted activation is not yet verified.
 There are no sample transactions.
 An always-visible bottom month bar switches the displayed period from
-Kasım 2026 through Aralık 2027 (14 months). The bar scrolls horizontally on
-smaller screens. The initial selection is Kasım 2026; month selection is
-UI-only and resets on page reload.
+Kasım 2026 through at least Aralık 2027, extending through the current month
+when needed. The bar scrolls horizontally on smaller screens. The current
+month is selected when the page opens; month selection is UI-only and resets
+on page reload.
 Active organization members can read their organization's records. Only the
 owner-designated accounting account, assigned the separate `cashbook_role` by
 trusted operator SQL, can add, edit, or delete. Organization admins and payment
