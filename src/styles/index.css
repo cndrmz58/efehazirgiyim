@@ -74,7 +74,9 @@ main { max-width: 1660px; margin: auto; padding: 27px 36px 22px; }
 .setup-notice-error { color: #8b2c26; background: #fff3f1; border-color: #efc3bd; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 28px; }
 .payments-page .page-heading { margin-bottom: 20px; }
-.payments-heading-actions, .overview-heading-actions { display: flex; align-items: center; gap: 10px; }
+.payments-heading-actions, .overview-heading-actions { display: flex; gap: 10px; }
+.payments-heading-actions { align-items: flex-start; }
+.overview-heading-actions { align-items: center; }
 .payment-add-action { min-width: 0; }
 .print-menu { position: relative; flex-shrink: 0; }
 .print-menu summary { list-style: none; }

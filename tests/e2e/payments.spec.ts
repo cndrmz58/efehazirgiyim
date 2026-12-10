@@ -45,6 +45,11 @@ test('ödeme penceresi ve sağdaki yenile düğmesi çalışır', async ({ page 
   await expect(page.getByRole('table')).toBeVisible()
 
   const add = page.getByRole('button', { name: 'Ödeme Ekle', exact: true })
+  const addBounds = await add.boundingBox()
+  const printBounds = await page.locator('.print-menu-trigger').boundingBox()
+  expect(addBounds).not.toBeNull()
+  expect(printBounds).not.toBeNull()
+  expect(Math.abs(addBounds!.y - printBounds!.y)).toBeLessThanOrEqual(1)
   await add.click()
   const dialog = page.getByRole('dialog', { name: 'Ödeme Ekle' })
   await expect(dialog).toBeVisible()
