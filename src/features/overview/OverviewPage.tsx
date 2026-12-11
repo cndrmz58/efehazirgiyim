@@ -83,8 +83,10 @@ export function OverviewPage() {
   const maxAmount = periods.reduce((maximum, period) => period.amount > maximum ? period.amount : maximum, 0n)
   const paidTotal = periods.reduce((sum, period) => sum + period.amount, 0n)
   const peak = periods.reduce((best, period) => period.amount > best.amount ? period : best, { period: '', amount: 0n })
-  const periodLabel = (period: string, short: boolean) =>
-    year ? (short ? shortMonths : months)[Number(period.slice(5, 7)) - 1] ?? period : period
+  const periodLabel = (period: string, short: boolean) => {
+    const name = (short ? shortMonths : months)[Number(period.slice(5, 7)) - 1]
+    return name ? `${name}${year ? '' : ` ${period.slice(0, 4)}`}` : period
+  }
   const typeRows = Object.entries(tr.payments.types)
     .map(([type, label]) => ({ type, label, count: payments.filter((payment) => payment.type === type).length }))
     .sort((left, right) => right.count - left.count)
@@ -110,52 +112,55 @@ export function OverviewPage() {
             <div>
               <h2 id="paid-trend-heading">Ödenen tutar eğilimi</h2>
               <p className="page-description">
-                {year ? `${year} yılı aylarına göre` : month ? `${months[Number(month) - 1]} ayının yıllara göre` : 'Yıllara göre'}
+                {year ? `${year} yılı aylarına göre` : 'Ay ve yıla göre'}
                 {' · '}Gerçekleşen ödeme tarihi
               </p>
             </div>
-            <div className="paid-trend-filters">
-              <label className="filter-field">
-                <span>Para birimi</span>
-                <select value={currency} onChange={(event) => {
-                  const selected = currencies.find(({ code }) => code === event.target.value)
-                  if (selected) setCurrency(selected.code)
-                }}>
-                  {currencies.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
-                </select>
-              </label>
-              <label className="filter-field">
-                <span>Gerçekleşen ödeme yılı</span>
-                <select value={year} onChange={(event) => setYear(event.target.value)}>
-                  <option value="">Tüm yıllar</option>
-                  {years.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </label>
-              <label className="filter-field">
-                <span>Ay filtresi</span>
-                <select value={month} onChange={(event) => setMonth(event.target.value)}>
-                  <option value="">Tüm aylar</option>
-                  {months.map((label, index) => {
-                    const value = String(index + 1).padStart(2, '0')
-                    return <option key={value} value={value}>{label}</option>
-                  })}
-                </select>
-              </label>
-              <label className="filter-field">
-                <span>Ödeme türü</span>
-                <select value={type} onChange={(event) => setType(event.target.value)}>
-                  <option value="">Tüm türler</option>
-                  {Object.entries(tr.payments.types).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              </label>
-              <label className="filter-field">
-                <span>Şirket</span>
-                <select value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>
-                  <option value="">Tüm şirketler</option>
-                  {store.organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
-                </select>
-              </label>
-            </div>
+            <dl className="paid-trend-total">
+              <div><dt>Filtrelenen dönem toplamı</dt><dd>{formatMoney(paidTotal, currency)}</dd></div>
+            </dl>
+          </div>
+          <div className="paid-trend-filters">
+            <label className="filter-field">
+              <span>Para birimi</span>
+              <select value={currency} onChange={(event) => {
+                const selected = currencies.find(({ code }) => code === event.target.value)
+                if (selected) setCurrency(selected.code)
+              }}>
+                {currencies.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </label>
+            <label className="filter-field">
+              <span>Gerçekleşen ödeme yılı</span>
+              <select value={year} onChange={(event) => setYear(event.target.value)}>
+                <option value="">Tüm yıllar</option>
+                {years.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+            </label>
+            <label className="filter-field">
+              <span>Ay filtresi</span>
+              <select value={month} onChange={(event) => setMonth(event.target.value)}>
+                <option value="">Tüm aylar</option>
+                {months.map((label, index) => {
+                  const value = String(index + 1).padStart(2, '0')
+                  return <option key={value} value={value}>{label}</option>
+                })}
+              </select>
+            </label>
+            <label className="filter-field">
+              <span>Ödeme türü</span>
+              <select value={type} onChange={(event) => setType(event.target.value)}>
+                <option value="">Tüm türler</option>
+                {Object.entries(tr.payments.types).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label className="filter-field">
+              <span>Şirket</span>
+              <select value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>
+                <option value="">Tüm şirketler</option>
+                {store.organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
+              </select>
+            </label>
           </div>
           <p className="field-help paid-trend-note">
             Kısmi ödemelerde tutar, toplam tutar ile kalan tutar farkıdır; kayıttaki gerçekleşen ödeme tarihine göre gruplanır.
@@ -164,7 +169,7 @@ export function OverviewPage() {
             <p className="paid-trend-empty">Seçilen para birimi ve dönemde gerçekleşen ödeme yok.</p>
           ) : (
             <>
-              <div className="trend-columns" role="list" aria-label={`${currency} cinsinden dönemlere göre ödenen tutarlar`} data-dense={periods.length > 6}>
+              <div className="trend-columns" role="list" aria-label={`${currency} cinsinden aylara göre ödenen tutarlar`} tabIndex={0} data-dense={periods.length > 6}>
                 {periods.map(({ period, amount }) => {
                   const height = amount > 0n ? Math.max(Number((amount * 1000n) / maxAmount) / 10, 2) : 0
                   return (
@@ -179,9 +184,16 @@ export function OverviewPage() {
                 })}
               </div>
               <dl className="trend-stats">
-                <div><dt>Dönem toplamı</dt><dd>{formatMoney(paidTotal, currency)}</dd></div>
-                <div><dt>En yüksek dönem</dt><dd>{periodLabel(peak.period, false)} · {formatMoney(peak.amount, currency)}</dd></div>
+                <div><dt>En yüksek ay</dt><dd>{periodLabel(peak.period, false)} · {formatMoney(peak.amount, currency)}</dd></div>
               </dl>
+              <details className="trend-details">
+                <summary>Aylık tutarları göster</summary>
+                <dl>
+                  {periods.map(({ period, amount }) => (
+                    <div key={period}><dt>{periodLabel(period, false)}</dt><dd>{formatMoney(amount, currency)}</dd></div>
+                  ))}
+                </dl>
+              </details>
             </>
           )}
         </section>

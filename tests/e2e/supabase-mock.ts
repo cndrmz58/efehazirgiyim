@@ -9,9 +9,9 @@ type Row = Record<string, unknown> & { id: string; revision: number }
 
 const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
 
-function session() {
+function session(userMetadata: Record<string, unknown> = {}) {
   const expiresAt = Math.floor(Date.now() / 1000) + 3600
-  const user = { id: userId, aud: 'authenticated', role: 'authenticated', email: 'ekip@example.com', app_metadata: {}, user_metadata: {}, created_at: '2026-11-19T00:00:00Z' }
+  const user = { id: userId, aud: 'authenticated', role: 'authenticated', email: 'ekip@example.com', app_metadata: {}, user_metadata: userMetadata, created_at: '2026-11-19T00:00:00Z' }
   return {
     access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: userId, role: 'authenticated', exp: expiresAt })}.signature`,
     token_type: 'bearer', expires_in: 3600, expires_at: expiresAt, refresh_token: 'refresh-token', user,
@@ -29,6 +29,7 @@ export async function mockSupabase(context: BrowserContext, options: {
   cashbookRole?: 'accountant' | null
   checksRole?: 'accountant' | null
   firmsRole?: 'accountant' | null
+  accountNameHistoryReady?: boolean
 } = {}) {
   const paymentRows: Row[] = []
   const cashbookRows: Row[] = []
@@ -36,11 +37,18 @@ export async function mockSupabase(context: BrowserContext, options: {
   const notesRows: Row[] = []
   const firmsRows: Row[] = []
   let sequence = 0
+  let userMetadata: Record<string, unknown> = {}
 
   await context.route('**/auth/v1/**', async (route: Route) => {
     const url = new URL(route.request().url())
-    if (url.pathname.endsWith('/token')) return route.fulfill({ json: session() })
-    if (url.pathname.endsWith('/user')) return route.fulfill({ json: session().user })
+    if (url.pathname.endsWith('/token')) return route.fulfill({ json: session(userMetadata) })
+    if (url.pathname.endsWith('/user')) {
+      if (route.request().method() === 'PUT') {
+        const body = route.request().postDataJSON() as { data?: Record<string, unknown> }
+        userMetadata = { ...userMetadata, ...body.data }
+      }
+      return route.fulfill({ json: session(userMetadata).user })
+    }
     if (url.pathname.endsWith('/logout')) return route.fulfill({ status: 204 })
     return route.fulfill({ status: 404, json: {} })
   })
@@ -51,6 +59,13 @@ export async function mockSupabase(context: BrowserContext, options: {
     const table = url.pathname.split('/').pop()
     const method = request.method()
 
+    if (table === 'set_account_name') {
+      if (options.accountNameHistoryReady === false) return route.fulfill({ status: 503, json: { message: 'History unavailable' } })
+      const body = request.postDataJSON() as { expected_user_id: string; first_name: string; last_name: string }
+      if (body.expected_user_id !== userId) return route.fulfill({ status: 403, json: { message: 'Account mismatch' } })
+      userMetadata = { ...userMetadata, first_name: body.first_name, last_name: body.last_name }
+      return route.fulfill({ status: 204 })
+    }
     if (method === 'GET' && table === 'organizations') {
       return route.fulfill({ json: [{ id: organizationId, name: 'Şirket' }] })
     }

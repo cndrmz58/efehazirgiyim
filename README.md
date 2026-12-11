@@ -183,8 +183,12 @@ before deploying; hosted setup is not yet verified. See
 Department database structures and existing access rules are not removed.
 
 **Ödemeler**, **Genel Bakış**, **Takvim**, **Firmalar**,
-**Kasa Defteri**, **Çek Yönetimi**, and **Notlar** are selectable in the sidebar. The other entries, including **Ayarlar**, remain
-visible but disabled.
+**Kasa Defteri**, **Çek Yönetimi**, **Notlar**, and **Ayarlar** are selectable in the sidebar. **Tahsilatlar** remains visible but disabled; **Belgeler** is not shown in the sidebar.
+Settings shows the account email and lets the user save their first and last
+name. Name changes are retained without a history viewing interface; they do
+not change note author emails or payment creator labels. Apply
+[20261211140000_account_name_history.sql](./supabase/migrations/20261211140000_account_name_history.sql)
+before deploying the Settings frontend; see [database.md](./database.md#approved-account-names-and-retained-history).
 
 ### Using the payment table
 
@@ -205,10 +209,11 @@ visible but disabled.
    by status, the count by payment type, and each currency's total, paid and
    remaining amounts, paid percentage, and latest actual payment date. Amount
    totals use the remaining balance; status counts use the selected status.
-   The paid-amount chart can be filtered by currency, year, and month, and
-   groups amounts by actual payment date. Partial amounts use the recorded
-   amount-minus-remaining difference and the record's single actual payment
-   date.
+   The paid-amount chart can be filtered by currency, year, month, payment type,
+   and company. It groups amounts by month and year of the actual payment date;
+   the displayed total follows the same filters. Partial amounts use the
+   recorded amount-minus-remaining difference and the record's single actual
+   payment date.
 
 Records are stored in `public.payments` and scoped by organization
 (see [database.md](./database.md)). An explicitly assigned payment **viewer**

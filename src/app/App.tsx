@@ -1,6 +1,6 @@
 import {
   ArrowDownLeft, ArrowUpRight, BookOpen, CalendarDays, ChevronRight, FileCheck2,
-  CircleHelp, Files, Handshake, LayoutGrid, Menu, Settings, StickyNote, X,
+  CircleHelp, Handshake, LayoutGrid, Menu, Settings, StickyNote, X,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
@@ -30,7 +30,6 @@ const navigation = [
   { path: '/calendar', label: tr.navigation.calendar, icon: CalendarDays },
   { path: '/firms', label: tr.navigation.firms, icon: Handshake },
   { path: '/notes', label: tr.navigation.notes, icon: StickyNote },
-  { path: '/documents', label: tr.navigation.documents, icon: Files },
   { path: '/settings', label: tr.navigation.settings, icon: Settings },
 ]
 
@@ -99,7 +98,7 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
         <nav aria-label="Ana menü">
           {navigation.map(({ path, label, icon: Icon }) => {
             const content = <><Icon size={19} aria-hidden="true" /><span>{label}</span></>
-            return path === '/overview' || path === '/payments' || path === '/firms' || path === '/cashbook' || path === '/calendar' || path === '/checks' || path === '/notes' ? (
+            return path === '/overview' || path === '/payments' || path === '/firms' || path === '/cashbook' || path === '/calendar' || path === '/checks' || path === '/notes' || path === '/settings' ? (
               <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? 'nav-link-active' : ''}`} onClick={() => setMenuOpen(false)}>
                 {content}
               </NavLink>
@@ -135,7 +134,8 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
             <Route path="/cashbook" element={<CashbookWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/checks" element={<ChecksWorkspace client={authConfig ? getLoginClient(authConfig) : null} />} />
             <Route path="/notes" element={<NotesPage client={authConfig ? getLoginClient(authConfig) : null} />} />
-            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/settings" element={<SettingsPage client={authConfig ? getLoginClient(authConfig) : null} />} />
+            <Route path="/documents" element={<PlannedPage title={tr.navigation.documents} />} />
             {navigation.filter(({ path }) => !['/payments', '/settings', '/overview', '/firms', '/cashbook', '/calendar', '/checks', '/notes'].includes(path)).map(({ path, label }) => (
               <Route key={path} path={path} element={<PlannedPage title={label} />} />
             ))}

@@ -214,6 +214,40 @@ test('yıl ve ay filtreleri vade tarihine göre birlikte çalışır', async ({ 
   await expect(list.getByText('Ekim 2025', { exact: true })).toBeVisible()
 })
 
+test('genel bakış aylık eğilimi ve filtrelenen toplamı ekran boyutlarında gösterir', async ({ page, isMobile }) => {
+  await addPayment(page, 'İlk ödeme', '100', 'TRY', 'invoice', true)
+  await addPayment(page, 'İkinci ödeme', '200', 'TRY', 'tax', true)
+  await page.getByRole('table').getByRole('button', { name: 'Ödemeyi düzenle: İlk ödeme' }).click()
+  const form = page.getByRole('form', { name: 'Ödeme formu' })
+  await form.locator('#payment-paidOn').fill('18.10.2025')
+  await form.getByRole('button', { name: 'Değişiklikleri kaydet' }).click()
+  await expect(form).toBeHidden()
+
+  await page.goto('/overview')
+  const chart = page.getByRole('region', { name: 'Ödenen tutar eğilimi' })
+  const total = chart.locator('.paid-trend-total')
+  await expect(total).toContainText('300,00 TL')
+  await expect(chart.getByRole('listitem', { name: 'Ekim 2025: 100,00 TL' })).toHaveCount(1)
+  await expect(chart.getByRole('listitem', { name: 'Kasım 2026: 200,00 TL' })).toHaveCount(1)
+  await chart.getByText('Aylık tutarları göster').click()
+  await expect(chart.locator('.trend-details')).toContainText('Ekim 2025')
+  await chart.getByLabel('Gerçekleşen ödeme yılı').selectOption('2026')
+  await expect(total).toContainText('200,00 TL')
+  await chart.getByLabel('Ay filtresi').selectOption('10')
+  await expect(total).toContainText('0,00 TL')
+
+  for (const width of isMobile ? [320, 390] : [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  if (!isMobile) {
+    const heading = await chart.getByRole('heading', { name: 'Ödenen tutar eğilimi' }).boundingBox()
+    const totalBounds = await total.boundingBox()
+    expect(totalBounds!.x).toBeGreaterThan(heading!.x)
+    expect(Math.abs(totalBounds!.y - heading!.y)).toBeLessThanOrEqual(2)
+  }
+})
+
 test('ödemeler kalıcıdır; düzenleme, filtreler, dashboard ve silme aynı veriyi kullanır', async ({ page, isMobile }) => {
   await addPayment(page, 'Örnek vergi', '0,10', 'TRY', 'tax', true)
   await addPayment(page, 'Örnek fatura', '0.20', 'TRY', 'invoice')

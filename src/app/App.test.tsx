@@ -68,9 +68,10 @@ describe('Türkçe ödeme çalışma alanı', () => {
     await user.click(screen.getByRole('button', { name: 'Menüyü aç' }))
     expect(screen.getByRole('button', { name: 'Menüyü kapat' })).toHaveAttribute('aria-expanded', 'true')
 
-    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar', 'Notlar'])
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar', 'Notlar', 'Ayarlar'])
     expect(menu.queryByRole('button', { name: 'Departmanlar' })).not.toBeInTheDocument()
-    for (const name of ['Tahsilatlar', 'Belgeler', 'Ayarlar']) {
+    expect(menu.queryByText('Belgeler')).not.toBeInTheDocument()
+    for (const name of ['Tahsilatlar']) {
       const item = menu.getByRole('button', { name })
       expect(item).toBeDisabled()
       await user.click(item)

@@ -121,16 +121,16 @@ export function summarizePaidByPeriod(
 
     const paid = toMinorUnits(payment.amount) - toMinorUnits(payment.remainingAmount)
     if (paid <= 0n) continue
-    const period = filters.year ? payment.paidOn.slice(0, 7) : payment.paidOn.slice(0, 4)
+    const period = payment.paidOn.slice(0, 7)
     totals.set(period, (totals.get(period) ?? 0n) + paid)
   }
 
-  if (filters.year && !filters.month) {
-    return Array.from({ length: 12 }, (_, index) => {
-      const month = String(index + 1).padStart(2, '0')
-      const period = `${filters.year}-${month}`
+  if (!filters.month) {
+    const years = filters.year ? [filters.year] : [...new Set([...totals.keys()].map((period) => period.slice(0, 4)))].sort()
+    return years.flatMap((year) => Array.from({ length: 12 }, (_, index) => {
+      const period = `${year}-${String(index + 1).padStart(2, '0')}`
       return { period, amount: totals.get(period) ?? 0n }
-    })
+    }))
   }
 
   return [...totals].sort(([left], [right]) => left.localeCompare(right))

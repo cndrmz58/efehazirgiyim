@@ -128,13 +128,15 @@ describe('ödeme doğrulaması ve özetleri', () => {
     })
   })
 
-  it('ödenen tutarı gerçekleşen tarihe göre aylık veya yıllık gruplar; dövizleri ve vadesiz ödemeleri karıştırmaz', () => {
+  it('ödenen tutarı gerçekleşen tarihe göre ay ve yıl bazında gruplar; para birimlerini ve tarihsiz ödemeleri karıştırmaz', () => {
     const records = [
+      payment({ amount: '20', remainingAmount: '0', status: 'paid', paidOn: '2025-01-10', type: 'tax' }),
       payment({ amount: '100', remainingAmount: '0', status: 'paid', paidOn: '2026-01-15', dueOn: '2025-12-15', type: 'invoice' }),
       payment({ amount: '100', remainingAmount: '40', status: 'partially_paid', paidOn: '2026-01-20', type: 'tax', organizationId: '00000000-0000-4000-8000-000000000099' }),
       payment({ amount: '75', remainingAmount: '0', status: 'paid', paidOn: '2026-02-01', type: 'tax' }),
       payment({ amount: '60', remainingAmount: '0', status: 'paid', paidOn: '2025-01-01', currency: 'EUR' }),
       payment({ amount: '50', status: 'unpaid', dueOn: '2026-01-01' }),
+      payment({ amount: '50', remainingAmount: '25', status: 'partially_paid', paidOn: '' }),
     ]
 
     expect(summarizePaidByPeriod(records, { currency: 'TRY', year: '2026', month: '' }))
@@ -143,11 +145,18 @@ describe('ödeme doğrulaması ve özetleri', () => {
         amount: index === 0 ? 16000n : index === 1 ? 7500n : 0n,
       })))
     expect(summarizePaidByPeriod(records, { currency: 'TRY', year: '', month: '' }))
-      .toEqual([{ period: '2026', amount: 23500n }])
+      .toEqual(['2025', '2026'].flatMap((year) => Array.from({ length: 12 }, (_, index) => ({
+        period: `${year}-${String(index + 1).padStart(2, '0')}`,
+        amount: year === '2025' ? (index === 0 ? 2000n : 0n) : index === 0 ? 16000n : index === 1 ? 7500n : 0n,
+      }))))
     expect(summarizePaidByPeriod(records, { currency: 'TRY', year: '', month: '01' }))
-      .toEqual([{ period: '2026', amount: 16000n }])
+      .toEqual([{ period: '2025-01', amount: 2000n }, { period: '2026-01', amount: 16000n }])
     expect(summarizePaidByPeriod(records, { currency: 'EUR', year: '', month: '' }))
-      .toEqual([{ period: '2025', amount: 6000n }])
+      .toEqual(Array.from({ length: 12 }, (_, index) => ({
+        period: `2025-${String(index + 1).padStart(2, '0')}`,
+        amount: index === 0 ? 6000n : 0n,
+      })))
+    expect(summarizePaidByPeriod(records, { currency: 'TRY', year: '2026', month: '03' })).toEqual([])
     expect(summarizePaidByPeriod(records, { currency: 'TRY', year: '2026', month: '', type: 'invoice' }))
       .toEqual(Array.from({ length: 12 }, (_, index) => ({
         period: `2026-${String(index + 1).padStart(2, '0')}`,

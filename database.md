@@ -52,6 +52,34 @@ already-applied migration. SQL regression tests live in
   members read; the trusted accounting account creates and edits; organization
   admins delete. Migration and operator activation must precede deployment.
 
+## Approved account names and retained history
+
+The owner approved an accessible Settings page where the signed-in account
+holder can enter a first and last name and see the account email. Names are
+stored in Supabase Auth user metadata as `first_name` and `last_name`; they
+are not authorization data and do not change payment creator labels or note
+author emails. Settings does not offer a password change or theme preference.
+
+The same account may pass between successive employees. An Auth-table trigger
+records name changes and server timestamps in a restricted append-only history;
+neither authenticated users nor administrators receive a history-reading
+interface or database grant until a separate access decision. History retains
+the account ID without cascading on account deletion. It cannot prove which
+individual performed an operation or retroactively attribute financial records.
+Account handover requires an independently managed password reset and session
+revocation. Existing name metadata before activation cannot be reconstructed.
+Writes use a narrow database RPC that compares the expected account ID with
+the authenticated caller before updating Auth metadata and capturing history
+in the same transaction. This prevents a stale form from changing a different
+account after an account switch.
+
+Apply `20261211140000_account_name_history.sql` before deploying the Settings
+frontend. The save RPC checks the history trigger before changing names; the
+UI must show an error rather than claim success if it is unavailable. Test constraints,
+atomic history capture, anonymous/authenticated denial, and trigger behavior in
+a disposable Supabase database with `supabase/tests/account_name_history.sql`.
+Hosted migration, integration, and real-account verification remain pending.
+
 ## Approved firm directory (`public.firms`)
 
 The owner approved replacing the UI-only Firmalar prototype with an

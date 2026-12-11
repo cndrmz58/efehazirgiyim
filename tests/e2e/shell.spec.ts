@@ -1,6 +1,39 @@
 import { expect, test } from '@playwright/test'
 import { mockSupabase, openFilters, signIn } from './supabase-mock'
 
+test('hesap adı kaydedilir ve e-posta yalnızca görüntülenir', async ({ context, page, isMobile }) => {
+  await mockSupabase(context)
+  await signIn(page)
+  if (isMobile) await page.getByRole('button', { name: 'Menüyü aç' }).click()
+  await page.getByRole('navigation', { name: 'Ana menü' }).getByRole('link', { name: 'Ayarlar' }).click()
+  const form = page.getByRole('form', { name: 'Hesap bilgileri' })
+  await expect(form.getByText('ekip@example.com')).toBeVisible()
+  await form.getByLabel('Ad', { exact: true }).fill(' Ada ')
+  await form.getByLabel('Soyad').fill('Yılmaz')
+  await form.getByRole('button', { name: 'Bilgileri kaydet' }).click()
+  await expect(form.getByRole('status')).toHaveText('Hesap bilgileri kaydedildi.')
+  await page.reload()
+  await expect(form.getByLabel('Ad', { exact: true })).toHaveValue('Ada')
+  await expect(form.getByLabel('Soyad')).toHaveValue('Yılmaz')
+  await form.getByLabel('Ad', { exact: true }).fill(' ')
+  await form.getByRole('button', { name: 'Bilgileri kaydet' }).click()
+  await expect(page.getByRole('alert')).toContainText('Ad ve soyad için 1–80 karakter girin.')
+  await expect(form.getByRole('status')).toHaveCount(0)
+})
+
+test('ad geçmişi hazır değilse isim kaydedilmez', async ({ context, page }) => {
+  await mockSupabase(context, { accountNameHistoryReady: false })
+  await signIn(page)
+  await page.goto('/settings')
+  const form = page.getByRole('form', { name: 'Hesap bilgileri' })
+  await form.getByLabel('Ad', { exact: true }).fill('Ada')
+  await form.getByLabel('Soyad').fill('Yılmaz')
+  await form.getByRole('button', { name: 'Bilgileri kaydet' }).click()
+  await expect(page.getByRole('alert')).toContainText('Bilgiler kaydedilemedi')
+  await page.reload()
+  await expect(form.getByLabel('Ad', { exact: true })).toHaveValue('')
+})
+
 test('oturum açılmadan çalışma alanı gösterilmez', async ({ context, page }) => {
   await mockSupabase(context)
   await page.goto('/payments')
@@ -115,7 +148,7 @@ test('kasa defteri kaydırılırken masaüstü menüsü sabit ve erişilebilir k
   expect(Math.abs(await sidebar.evaluate((element) => element.getBoundingClientRect().top) - initialTop)).toBeLessThanOrEqual(1)
   expect(await sidebar.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true)
   await sidebar.evaluate((element) => { element.scrollTop = element.scrollHeight })
-  await expect(sidebar.getByRole('button', { name: 'Ayarlar' })).toBeInViewport()
+  await expect(sidebar.getByRole('link', { name: 'Ayarlar' })).toBeInViewport()
 })
 
 test('üretim çıktısında tablo ve gezinme ekran boyutuna uyum sağlar', async ({ context, page, isMobile }) => {
@@ -132,12 +165,10 @@ test('üretim çıktısında tablo ve gezinme ekran boyutuna uyum sağlar', asyn
     await expect(menu).toBeVisible()
   }
 
-  await expect(menu.getByRole('link')).toHaveText(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar', 'Notlar'])
-  const settings = menu.getByRole('button', { name: 'Ayarlar' })
+  await expect(menu.getByRole('link')).toHaveText(['Genel Bakış', 'Ödemeler', 'Kasa Defteri', 'Çek Yönetimi', 'Takvim', 'Firmalar', 'Notlar', 'Ayarlar'])
+  await expect(menu.getByText('Belgeler', { exact: true })).toHaveCount(0)
+  const settings = menu.getByRole('link', { name: 'Ayarlar' })
   await expect(settings).toBeVisible()
-  await expect(settings).toBeDisabled()
-  await settings.click({ force: true })
-  await expect(page).toHaveURL('/payments')
 
   await menu.getByRole('link', { name: 'Genel Bakış' }).click()
   await expect(page.getByRole('heading', { name: 'Genel Bakış', level: 1 })).toBeVisible()
