@@ -9,6 +9,14 @@ already-applied migration. SQL regression tests live in
 
 ## Current schema and rollout status
 
+- [Payment due notifications](./supabase/migrations/20261225161200_payment_due_notifications.sql):
+  creates accounting-only in-app reminders for open payment records at 3 and 1
+  calendar days before their due date. The refresh RPC is scoped by
+  `organization_memberships.cashbook_role = 'accountant'`; it inserts exact
+  snapshots for active reminders and removes stale records when a payment is
+  paid, changed or deleted. The authenticated user can read only own reminders,
+  mark them read and delete them; direct inserts are denied.
+
 - [Identity foundation](./supabase/migrations/20261118163700_identity_foundation.sql):
   Supabase Auth identities, organizations, departments, and both membership
   tables. RLS permits active administrators to read within their organization;

@@ -222,6 +222,12 @@ create, edit, and delete. Department membership alone grants no payment access.
 The UI hides unavailable actions, but PostgreSQL RLS enforces them. Every
 insert, update, and delete is written to an append-only audit table.
 
+The header bell shows due-payment reminders only to the separately assigned
+accounting account (`cashbook_role = 'accountant'`). Open records appear in
+the notification menu 3 calendar days before and 1 calendar day before their
+due date. Paid records and stale reminders are removed by refresh. Notifications
+can be marked read or cleared; they do not send email or create financial records.
+
 Amounts and remaining balances travel as decimal strings (`::text` on read) and
 are aggregated as integer minor units with `bigint`; currency totals are never
 mixed or converted. Edits and deletes send the record revision; if another user changed

@@ -118,7 +118,7 @@ function Workspace({ environment, authConfig }: { environment: EnvironmentState;
         <div className="workspace-header">
           <span>{tr.application} <ChevronRight size={14} aria-hidden="true" /> Çalışma Alanı</span>
           <div className="workspace-header-actions">
-            <NotificationMenu />
+            <NotificationMenu client={authConfig ? getLoginClient(authConfig) : null} />
             {authConfig && <AccountMenu config={authConfig} />}
             {import.meta.env.DEV && <span className="development-badge">Geliştirme ortamı</span>}
           </div>

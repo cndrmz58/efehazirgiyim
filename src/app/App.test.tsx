@@ -54,7 +54,6 @@ describe('Türkçe ödeme çalışma alanı', () => {
     await user.click(trigger)
     expect(screen.getByRole('region', { name: 'Bildirimler' })).toBeVisible()
     expect(screen.getByRole('region', { name: 'Bildirimler' })).toHaveTextContent('Bildirimler')
-    expect(screen.getByRole('region', { name: 'Bildirimler' }).children).toHaveLength(1)
 
     await user.click(trigger)
     expect(screen.queryByRole('region', { name: 'Bildirimler' })).not.toBeInTheDocument()
